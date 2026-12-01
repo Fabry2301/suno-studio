@@ -1,0 +1,52 @@
+{
+  "s42": {
+    "style": "wistful, nostalgic but unsentimental chanson meets post-rock meets trap soul, 1980s influence. 75 BPM, Mixolydian b6 mode. fragile male falsetto, subtle vocal fry on low notes. verse melody in a narrow range, chorus suddenly opens up an octave higher, melodic line that avoids the tonic until the final chorus. pedal point in the bass while chords move above it, tritone substitution in the turnaround. displaced kick pattern that feels like it is stumbling forward, 7/8 groove in the verses, straight 4/4 chorus. pizzicato strings, fingerpicked classical guitar, upright piano, tom-heavy drums. sparse arrangement with lots of negative space, dry, upfront mix with very little reverb. false ending followed by a quiet coda.",
+    "exclude": "melodramatic ballad, generic Sanremo arrangement, four-chord loop, predictable chorus",
+    "structure": [
+      "[Cold Open]",
+      "[Verse]",
+      "[Pre-Chorus]",
+      "[Chorus]",
+      "[Post-Chorus]",
+      "[Verse]",
+      "[Chorus]",
+      "[Bridge]",
+      "[Breakdown]",
+      "[Chorus]",
+      "[Outro]"
+    ],
+    "details": {
+      "genre": "chanson meets post-rock meets trap soul",
+      "era": "1980s",
+      "bpm": 75,
+      "mode": "Mixolydian b6",
+      "mood": "Malinconico",
+      "vocals": "fragile male falsetto, subtle vocal fry on low notes"
+    },
+    "seed": 42
+  },
+  "s7": {
+    "style": "claustrophobic, brooding ECM-style chamber jazz, 1970s influence. night drive. 100 BPM, Harmonic minor mode. instrumental, no vocals. call-and-response between lead vocal and an instrumental counter-melody. pedal point in the bass while chords move above it. half-time chorus feel. double bass, flugelhorn. wide stereo field with mono low end, huge plate reverb on the snare only. instrumental break featuring an unexpected solo.",
+    "exclude": "elevator jazz, smooth jazz, four-chord loop, predictable chorus",
+    "structure": [
+      "[Intro]",
+      "[Main Theme]",
+      "[Instrumental Section]",
+      "[Pre-Chorus]",
+      "[Main Theme]",
+      "[Breakdown]",
+      "[Bridge]",
+      "[Main Theme]",
+      "[Outro]"
+    ],
+    "details": {
+      "genre": "ECM-style chamber jazz",
+      "era": "1970s",
+      "bpm": 100,
+      "mode": "Harmonic minor",
+      "mood": "Oscuro / Teso",
+      "vocals": "instrumental, no vocals"
+    },
+    "seed": 7
+  }
+}
