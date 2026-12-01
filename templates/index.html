@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suno Studio</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --surface: #ffffff; --border: #e2dfd8; --text: #1d1b18;
+    --muted: #6b665d; --accent: #b2482b; --accent-text: #ffffff; --code: #f1efea;
+    --danger: #a3261b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151412; --surface: #1e1c1a; --border: #34312c; --text: #ece9e3;
+      --muted: #a39d92; --accent: #e0714f; --accent-text: #151412; --code: #262421;
+      --danger: #f08070;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { max-width: 1200px; margin: 0 auto; padding: 24px 16px 8px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--muted); }
+  main { max-width: 1200px; margin: 0 auto; padding: 16px;
+         display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 20px; min-width: 0; }
+  h2 { font-size: 17px; margin: 0 0 16px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 4px; }
+  .hint { font-weight: 400; color: var(--muted); }
+  .field { margin-bottom: 12px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  input, select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text); font: inherit;
+  }
+  textarea { resize: vertical; min-height: 64px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  input[type=range] { padding: 0; accent-color: var(--accent); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  button { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
+           background: var(--surface); color: var(--text); font: inherit; font-weight: 600;
+           cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button:disabled { opacity: .6; cursor: wait; }
+  .out { margin-top: 20px; display: none; }
+  .out.show { display: block; }
+  .out-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 6px; }
+  .out-head h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  pre { margin: 0; padding: 12px; background: var(--code); border-radius: 8px;
+        white-space: pre-wrap; word-break: break-word; font: 13px/1.55 ui-monospace, Consolas, monospace; }
+  .copy { padding: 4px 10px; font-size: 12px; }
+  .meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .error { color: var(--danger); margin-top: 12px; }
+  .note { font-size: 13px; color: var(--muted); background: var(--code); padding: 10px 12px;
+          border-radius: 8px; margin-bottom: 16px; }
+  .check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+  .check input { width: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Suno Studio</h1>
+  <p>Prompt di stile e testi per Suno v6, pensati per suonare originali.</p>
+</header>
+
+<main>
+  <!-- ===================== MUSICA ===================== -->
+  <section aria-labelledby="h-music">
+    <h2 id="h-music">1 · Prompt musicale</h2>
+    <div class="row">
+      <div class="field">
+        <label for="genre">Genere di partenza</label>
+        <select id="genre">
+          {% for key, g in genres.items() %}<option value="{{ key }}">{{ g.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="mood">Atmosfera</label>
+        <select id="mood">
+          {% for key, m in moods.items() %}<option value="{{ key }}">{{ m.label }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="vocals">Voce</label>
+        <select id="vocals">
+          {% for v in vocals %}<option value="{{ v }}">{{ v|capitalize }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="era">Epoca <span class="hint">(opzionale)</span></label>
+        <select id="era">
+          <option value="">Casuale</option>
+          <option>1970s</option><option>1980s</option><option>1990s</option>
+          <option>2000s</option><option>future-retro</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="boldness">Audacia: <span id="boldness-label">Ibrido</span></label>
+      <input id="boldness" type="range" min="1" max="3" value="2">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="bpm">BPM <span class="hint">(vuoto = automatico)</span></label>
+        <input id="bpm" type="number" min="40" max="220" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="seed">Seed <span class="hint">(per ripetere un risultato)</span></label>
+        <input id="seed" type="number" inputmode="numeric">
+      </div>
+    </div>
+    <div class="field">
+      <label for="extra">Note libere <span class="hint">(in inglese funziona meglio)</span></label>
+      <input id="extra" placeholder="es. inspired by rainy Lisbon streets">
+    </div>
+    <div class="actions">
+      <button class="primary" id="btn-music">Genera prompt</button>
+    </div>
+    <p class="error" id="music-error" role="alert"></p>
+
+    <div class="out" id="music-out" aria-live="polite">
+      <div class="out-head"><h3>Style of Music</h3><button class="copy" data-copy="m-style">Copia</button></div>
+      <pre id="m-style"></pre>
+      <p class="meta" id="m-meta"></p>
+      <div class="out-head"><h3>Exclude Styles</h3><button class="copy" data-copy="m-exclude">Copia</button></div>
+      <pre id="m-exclude"></pre>
+      <div class="out-head"><h3>Struttura suggerita</h3><button class="copy" data-copy="m-structure">Copia</button></div>
+      <pre id="m-structure"></pre>
+    </div>
+  </section>
+
+  <!-- ===================== TESTO ===================== -->
+  <section aria-labelledby="h-lyrics">
+    <h2 id="h-lyrics">2 · Testo</h2>
+    {% if not api_ready %}
+    <p class="note">Nessuna chiave Claude trovata: ti preparo un prompt completo da incollare in Claude.
+      Per generare il testo direttamente qui, avvia con la variabile <code>ANTHROPIC_API_KEY</code> (vedi README).</p>
+    {% endif %}
+    <div class="field">
+      <label for="theme">Di cosa parla la canzone?</label>
+      <textarea id="theme" placeholder="es. una casa al mare venduta dopo la morte del padre"></textarea>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="language">Lingua</label>
+        <select id="language">
+          <option value="it">Italiano</option>
+          <option value="en">Inglese</option>
+          <option value="bilingue">Bilingue</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pov">Voce narrante <span class="hint">(opzionale)</span></label>
+        <input id="pov" placeholder="es. lettera mai spedita">
+      </div>
+    </div>
+    <div class="field">
+      <label for="images">Immagini da usare <span class="hint">(opzionale)</span></label>
+      <input id="images" placeholder="es. sale sulle persiane, radio rotta, odore di fichi">
+    </div>
+    <div class="field">
+      <label for="avoid">Da evitare <span class="hint">(opzionale)</span></label>
+      <input id="avoid" placeholder="es. la parola 'cuore', il lieto fine">
+    </div>
+    <div class="field">
+      <label class="check"><input type="checkbox" id="link" checked> Usa stile e struttura del prompt musicale</label>
+    </div>
+    <div class="actions">
+      <button class="primary" id="btn-lyrics">{{ "Scrivi il testo" if api_ready else "Prepara il prompt" }}</button>
+      {% if api_ready %}<button id="btn-manual">Solo prompt da copiare</button>{% endif %}
+    </div>
+    <p class="error" id="lyrics-error" role="alert"></p>
+
+    <div class="out" id="lyrics-out" aria-live="polite">
+      <div id="title-wrap">
+        <div class="out-head"><h3>Titolo</h3><button class="copy" data-copy="l-title">Copia</button></div>
+        <pre id="l-title"></pre>
+      </div>
+      <div class="out-head"><h3 id="l-head">Lyrics</h3><button class="copy" data-copy="l-text">Copia</button></div>
+      <pre id="l-text"></pre>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const BOLD = { 1: "Raffinato", 2: "Ibrido", 3: "Sperimentale" };
+let lastMusic = null;
+
+$("boldness").addEventListener("input", (e) => { $("boldness-label").textContent = BOLD[e.target.value]; });
+
+async function post(url, body) {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({ error: "Risposta non valida dal server." }));
+  if (!res.ok || data.error) throw new Error(data.error || "Qualcosa è andato storto. Riprova.");
+  return data;
+}
+
+async function busy(btn, label, fn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = label;
+  try { await fn(); } finally { btn.disabled = false; btn.textContent = old; }
+}
+
+$("btn-music").addEventListener("click", () => busy($("btn-music"), "Genero…", async () => {
+  $("music-error").textContent = "";
+  try {
+    const d = await post("/api/music", {
+      genre: $("genre").value, mood: $("mood").value, vocals: $("vocals").value,
+      era: $("era").value, boldness: $("boldness").value, bpm: $("bpm").value,
+      seed: $("seed").value, extra: $("extra").value,
+    });
+    lastMusic = d;
+    $("m-style").textContent = d.style;
+    $("m-exclude").textContent = d.exclude;
+    $("m-structure").textContent = d.structure.join("\n");
+    $("m-meta").textContent = `${d.chars} caratteri · seed ${d.seed} · ${d.details.bpm} BPM · ${d.details.mode}`;
+    $("music-out").classList.add("show");
+  } catch (e) { $("music-error").textContent = e.message; }
+}));
+
+async function lyrics(manual, btn) {
+  $("lyrics-error").textContent = "";
+  if (!$("theme").value.trim()) { $("lyrics-error").textContent = "Scrivi un tema per la canzone."; $("theme").focus(); return; }
+  const useMusic = $("link").checked && lastMusic;
+  await busy(btn, manual ? "Preparo…" : "Scrivo… (fino a un minuto)", async () => {
+    try {
+      const d = await post("/api/lyrics", {
+        manual, theme: $("theme").value, language: $("language").value,
+        point_of_view: $("pov").value, images: $("images").value, avoid: $("avoid").value,
+        mood: useMusic ? lastMusic.details.mood : $("mood").selectedOptions[0].text,
+        structure: useMusic ? lastMusic.structure : [],
+        music_style: useMusic ? lastMusic.style : "",
+      });
+      if (d.manual) {
+        $("title-wrap").style.display = "none";
+        $("l-head").textContent = "Prompt da incollare in Claude";
+        $("l-text").textContent = d.prompt;
+      } else {
+        $("title-wrap").style.display = d.title ? "" : "none";
+        $("l-title").textContent = d.title;
+        $("l-head").textContent = "Lyrics";
+        $("l-text").textContent = d.lyrics;
+      }
+      $("lyrics-out").classList.add("show");
+    } catch (e) { $("lyrics-error").textContent = e.message; }
+  });
+}
+$("btn-lyrics").addEventListener("click", (e) => lyrics(false, e.currentTarget));
+if ($("btn-manual")) $("btn-manual").addEventListener("click", (e) => lyrics(true, e.currentTarget));
+
+document.addEventListener("click", async (e) => {
+  const id = e.target.dataset && e.target.dataset.copy;
+  if (!id) return;
+  await navigator.clipboard.writeText($(id).textContent);
+  const old = e.target.textContent; e.target.textContent = "Copiato";
+  setTimeout(() => (e.target.textContent = old), 1200);
+});
+</script>
+</body>
+</html>
