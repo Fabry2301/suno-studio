@@ -50,3 +50,30 @@ test("clampStyle taglia all'ultima frase completa entro il limite", () => {
 test("clampStyle taglia anche un testo senza punti", () => {
   assert.ok(clampStyle("a".repeat(1500), 1000).length <= 1000);
 });
+
+import { cleanStyleText } from "../docs/js/sanitize.js";
+
+test("clampStyle non butta via quasi tutto se l'unico punto è all'inizio", () => {
+  const long = "Melancholic Italian cantautorato. " + Array.from({ length: 80 }, (_, i) => `descriptor number ${i}`).join(", ");
+  const out = clampStyle(long, 1000);
+  assert.ok(out.length <= 1000, String(out.length));
+  assert.ok(out.length > 600, `troppo corto: ${out.length}`);
+  assert.ok(!/\bdescriptor numb$|\w$/.test(out.slice(-1)) || out.endsWith("."), out.slice(-20));
+});
+
+test("clampStyle senza punti né virgole non taglia a metà parola", () => {
+  const words = Array.from({ length: 300 }, () => "word").join(" ");
+  const out = clampStyle(words, 1000);
+  assert.ok(out.length <= 1000);
+  assert.match(out, /word\.$/);
+});
+
+test("cleanStyleText: i titoli di una parola non cancellano parole comuni", () => {
+  const out = cleanStyleText("psychedelic rock, odd time signatures, long echoes, slow tempo", "Pink Floyd", ["Pink Floyd", "Time", "Echoes"]);
+  assert.equal(out, "psychedelic rock, odd time signatures, long echoes, slow tempo");
+});
+
+test("cleanStyleText: toglie i titoli scritti come nomi propri e l'artista in ogni forma", () => {
+  const out = cleanStyleText("glam like RENATO ZERO's Triangolo era, The Wall-style choirs, Echoes vibe.", "Renato Zero", ["Triangolo", "The Wall", "Echoes"]);
+  for (const bad of [/renato/i, /Triangolo/, /The Wall/, /Echoes/]) assert.doesNotMatch(out, bad, out);
+});

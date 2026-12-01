@@ -1,9 +1,9 @@
 // Collega l'interfaccia ai moduli: generatore, istruzioni, Claude, archivio.
 import { GENRES, MOODS } from "./catalog.js";
-import { generateMusicPrompt } from "./music.js";
-import { stripNames, clampStyle } from "./sanitize.js";
+import { generateMusicPrompt, rulesKey } from "./music.js";
+import { cleanStyleText, clampStyle } from "./sanitize.js";
 import {
-  buildLyricsRequest, buildStyleRequest, buildSongRequest, buildRevisionRequest, manualPrompt,
+  buildLyricsRequest, buildStyleRequest, buildSongRequest, buildRevisionRequest, manualPrompt, parseManualAnswer,
 } from "./prompts.js";
 import { callClaude } from "./claude.js";
 import { createArchive } from "./archive.js";
@@ -52,11 +52,12 @@ function requireTheme(errorId) {
 
 // ------------------------------------------------------------------ rendering
 function cleanStyle(result) {
-  const names = [val("artist"), ...(result.avoid_names || [])];
+  const artist = val("artist");
+  const avoid = result.avoid_names || [];
   return {
     ...result,
-    style: clampStyle(stripNames(result.style || "", names)),
-    exclude: stripNames(result.exclude || "", names),
+    style: clampStyle(cleanStyleText(result.style || "", artist, avoid)),
+    exclude: cleanStyleText(result.exclude || "", artist, avoid),
     structure: Array.isArray(result.structure) ? result.structure : [],
   };
 }
@@ -136,14 +137,22 @@ function musicRequest() {
 }
 
 function generateRules() {
-  const d = generateMusicPrompt(musicRequest());
+  const req = musicRequest();
+  const d = generateMusicPrompt(req);
   state.rules = d;
+  state.rulesKey = rulesKey(req);
   renderStyle(d, `${d.style.length} caratteri · seed ${d.seed} · ${d.details.bpm} BPM · ${d.details.mode}`);
   return d;
 }
 
+/** Ingredienti a regole aggiornati alle scelte attuali (rigenerati se sono cambiate). */
+function currentRules() {
+  if (!state.rules || state.rulesKey !== rulesKey(musicRequest())) return generateRules();
+  return state.rules;
+}
+
 function styleClaudeRequest(variants) {
-  const rules = state.rules || generateRules();
+  const rules = currentRules();
   return buildStyleRequest({
     ingredients: rules.style, artist: val("artist"), notes: val("extra"),
     vocals: $("vocals").selectedOptions[0].text, structure: rules.structure,
@@ -156,7 +165,7 @@ function lyricsFields() {
   return {
     theme: val("theme"), language: $("language").value, pov: val("pov"),
     images: val("images"), avoid: val("avoid"), artist: val("artist"),
-    mood: state.rules?.details.mood || $("mood").selectedOptions[0].text,
+    mood: $("mood").selectedOptions[0].text,
     structure: useStyle ? state.style.structure : [],
     musicStyle: useStyle ? state.style.style : "",
   };
@@ -259,13 +268,26 @@ $("btn-lyrics-variants").addEventListener("click", (e) => {
 
 $("btn-song").addEventListener("click", (e) => {
   if (!requireTheme("song-error")) return;
-  const rules = state.rules || generateRules();
+  const rules = currentRules();
   const f = lyricsFields();
   const request = buildSongRequest({ ...f, ingredients: rules.style, vocals: $("vocals").selectedOptions[0].text });
   if (!apiKey) { showManual("lyrics", request); $("lyrics-manual").scrollIntoView({ behavior: "smooth" }); return; }
   runClaude({ btn: e.currentTarget, panel: "lyrics", errorId: "song-error", request,
     onResult: (r) => { renderStyle(cleanStyle(r)); renderLyrics(r); } });
 });
+
+// Senza chiave: la risposta di Claude incollata a mano diventa style e/o testo correnti.
+function applyPasted(panel) {
+  const errorId = `${panel}-error`;
+  $(errorId).textContent = "";
+  const r = parseManualAnswer($(`${panel}-paste`).value);
+  if (!r.style && !r.lyrics) { $(errorId).textContent = "Incolla prima la risposta di Claude."; return; }
+  if (r.style) renderStyle(cleanStyle({ style: r.style, exclude: r.exclude || "", structure: r.structure || [] }));
+  if (r.lyrics) renderLyrics({ title: r.title, lyrics: r.lyrics });
+  $(`${panel}-paste`).value = "";
+}
+$("btn-style-paste").addEventListener("click", () => applyPasted("style"));
+$("btn-lyrics-paste").addEventListener("click", () => applyPasted("lyrics"));
 
 function tweak(btn, action) {
   if (!state.lyrics?.lyrics) return;

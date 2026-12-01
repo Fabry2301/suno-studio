@@ -80,3 +80,26 @@ test("prompt manuale: leggibile, senza JSON", () => {
   assert.match(song, /Lyrics/);
   assert.match(song, /Titolo/);
 });
+
+import { parseManualAnswer } from "../docs/js/prompts.js";
+
+test("parseManualAnswer legge la risposta incollata da Claude", () => {
+  const text = "Titolo: Sale\nStyle of Music: glam pop, 90 BPM.\nExclude Styles: auto-tune\nStruttura: [Intro] [Verse] [Chorus]\nLyrics:\n[Verse]\nriga uno\n\n[Chorus]\nriga due";
+  const r = parseManualAnswer(text);
+  assert.equal(r.title, "Sale");
+  assert.equal(r.style, "glam pop, 90 BPM.");
+  assert.equal(r.exclude, "auto-tune");
+  assert.deepEqual(r.structure, ["[Intro]", "[Verse]", "[Chorus]"]);
+  assert.equal(r.lyrics, "[Verse]\nriga uno\n\n[Chorus]\nriga due");
+});
+
+test("parseManualAnswer: con varianti prende la prima, tollera markdown", () => {
+  const text = "Proposta 1\n**Titolo:** Uno\n**Lyrics:**\n[Verse]\na\n\nProposta 2\nTitolo: Due\nLyrics:\n[Verse]\nb";
+  const r = parseManualAnswer(text);
+  assert.equal(r.title, "Uno");
+  assert.equal(r.lyrics, "[Verse]\na");
+});
+
+test("parseManualAnswer: testo senza etichette diventa il testo della canzone", () => {
+  assert.deepEqual(parseManualAnswer("[Verse]\nsolo testo"), { lyrics: "[Verse]\nsolo testo" });
+});

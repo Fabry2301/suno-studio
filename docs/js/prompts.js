@@ -161,6 +161,37 @@ function formatFor(schema) {
   return `Rispondi solo con queste voci, ognuna seguita dal suo contenuto:\n${fields(schema)}`;
 }
 
+const PASTE_FIELDS = { "titolo": "title", "style of music": "style", "exclude styles": "exclude", "struttura": "structure", "lyrics": "lyrics", "nome": "label" };
+const LABEL_LINE = /^[\s*_#>]*(titolo|style of music|exclude styles|struttura|lyrics|nome)[\s*_]*:[\s*_]*(.*)$/i;
+
+/**
+ * Legge la risposta di Claude incollata a mano (formato di manualPrompt).
+ * Con più proposte prende la prima. Senza etichette tratta tutto come testo.
+ */
+export function parseManualAnswer(text) {
+  let body = String(text || "").replace(/\r\n/g, "\n");
+  const second = body.search(/^[\s*_#]*Proposta 2\b/im);
+  if (second > 0) body = body.slice(0, second);
+  body = body.replace(/^[\s*_#]*Proposta 1\b.*$/im, "");
+
+  const fields = {};
+  let current = null;
+  for (const line of body.split("\n")) {
+    const m = LABEL_LINE.exec(line);
+    if (m) { current = PASTE_FIELDS[m[1].toLowerCase()]; fields[current] = [m[2]]; }
+    else if (current) fields[current].push(line);
+  }
+  if (!Object.keys(fields).length) return { lyrics: body.trim() };
+
+  const out = {};
+  for (const [k, lines] of Object.entries(fields)) {
+    if (k === "label") continue;
+    const value = lines.join("\n").trim();
+    out[k] = k === "structure" ? value.match(/\[[^\]]+\]/g) || [] : value;
+  }
+  return out;
+}
+
 /** Prompt completo da incollare in Claude quando non c'è una chiave API. */
 export function manualPrompt(req) {
   return `${req.system}\n\n---\n\n${req.user}\n\n${formatFor(req.schema)}`;

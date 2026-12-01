@@ -35,3 +35,13 @@ test("strumentale: niente voce e niente strofe", () => {
   assert.match(r.style, /instrumental, no vocals/);
   assert.ok(!r.structure.includes("[Verse]"));
 });
+
+import { rulesKey } from "../docs/js/music.js";
+
+test("rulesKey cambia quando cambiano le scelte e non per il seed casuale", () => {
+  const a = { genre: "pop", mood: "malinconico", vocals: "femminile", era: "", boldness: 2, bpm: null, seed: null, extra: "" };
+  assert.equal(rulesKey(a), rulesKey({ ...a }));
+  assert.notEqual(rulesKey(a), rulesKey({ ...a, genre: "jazz" }));
+  assert.notEqual(rulesKey(a), rulesKey({ ...a, mood: "oscuro" }));
+  assert.notEqual(rulesKey(a), rulesKey({ ...a, seed: 5 }));
+});

@@ -43,6 +43,14 @@ function structureFor(rng, boldness, instrumental) {
   return rng.choice(boldness === 1 ? templates.slice(0, 2) : templates);
 }
 
+/** Impronta delle scelte dell'utente: cambia se cambia qualcosa che altera gli ingredienti. */
+export function rulesKey(req) {
+  return JSON.stringify([
+    req.genre, req.mood, req.vocals, req.era || "", req.boldness,
+    req.bpm ?? null, req.seed ?? null, (req.extra || "").trim(),
+  ]);
+}
+
 export function generateMusicPrompt(req) {
   const seed = Number.isInteger(req.seed) ? req.seed : 1 + Math.floor(Math.random() * 999999);
   const rng = makeRng(seed);
