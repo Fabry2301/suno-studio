@@ -1,11 +1,18 @@
 // Service worker: rende l'app installabile e utilizzabile offline.
 // I file dell'app si aggiornano da soli (prima la rete, poi la copia salvata).
 // Cambia VERSION solo se aggiungi o rinomini file nella lista qui sotto.
-const VERSION = "suno-studio-v1";
+const VERSION = "suno-studio-v2";
 const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./js/app.js",
+  "./js/catalog.js",
+  "./js/music.js",
+  "./js/sanitize.js",
+  "./js/prompts.js",
+  "./js/claude.js",
+  "./js/archive.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",

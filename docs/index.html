@@ -24,7 +24,7 @@
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: env(safe-area-inset-bottom);
          font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
   header { max-width: 1200px; margin: 0 auto; padding: 24px 16px 8px;
            display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
@@ -32,9 +32,9 @@
   header p { margin: 0; color: var(--muted); }
   main { max-width: 1200px; margin: 0 auto; padding: 16px;
          display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .wide { grid-column: 1 / -1; }
   @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
-  section { background: var(--surface); border: 1px solid var(--border);
-            border-radius: 12px; padding: 20px; min-width: 0; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; min-width: 0; }
   h2 { font-size: 17px; margin: 0 0 16px; }
   label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 4px; }
   .hint { font-weight: 400; color: var(--muted); }
@@ -49,23 +49,25 @@
     outline: 2px solid var(--accent); outline-offset: 2px;
   }
   input[type=range] { padding: 0; accent-color: var(--accent); }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; align-items: center; }
   button { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
            background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
   button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-  button:disabled { opacity: .6; cursor: wait; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button.busy { cursor: wait; }
   .out { margin-top: 20px; display: none; }
   .out.show { display: block; }
-  .out-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 6px; }
+  .out-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 16px 0 6px; }
   .out-head h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   pre { margin: 0; padding: 12px; background: var(--code); border-radius: 8px;
         white-space: pre-wrap; word-break: break-word; font: 13px/1.55 ui-monospace, Consolas, monospace; }
   .copy { padding: 4px 10px; font-size: 12px; }
   .meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .error { color: var(--danger); margin: 12px 0 0; min-height: 0; }
+  .error { color: var(--danger); margin: 12px 0 0; }
+  .error:empty { display: none; }
   .note { font-size: 13px; color: var(--muted); background: var(--code); padding: 10px 12px; border-radius: 8px; margin: 0 0 16px; }
   .check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
-  .check input { width: auto; }
+  .check input { width: auto; min-height: 0; }
   details.settings { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
   details.settings > div { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-top: 8px; }
   summary { cursor: pointer; font-weight: 600; font-size: 14px; display: inline-block; padding: 4px 0; }
@@ -73,9 +75,25 @@
   .status.ok { color: var(--ok); }
   #btn-install { display: none; }
   #btn-install.show { display: inline-block; }
+  .divider { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+  .tweaks { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tweaks button { font-size: 13px; padding: 6px 12px; }
+  .variants { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+  .variant { border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .variant h4 { margin: 0 0 8px; font-size: 14px; }
+  .variant pre { max-height: 260px; overflow: auto; }
+  .variant button { margin-top: 8px; }
+  .archive-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+  .archive-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+                     border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .archive-list .info { min-width: 0; }
+  .archive-list strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .archive-list span { font-size: 12px; color: var(--muted); }
+  .archive-list .btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .archive-list button { padding: 6px 10px; font-size: 13px; }
+  .empty { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-  /* Telefono */
-  body { padding-bottom: env(safe-area-inset-bottom); }
   @media (max-width: 600px) {
     header { padding: calc(16px + env(safe-area-inset-top)) 16px 4px; }
     main { padding: 12px 16px; gap: 12px; }
@@ -84,6 +102,7 @@
     button { min-height: 44px; }
     .actions button.primary { flex: 1 1 100%; }
     .copy { min-height: 36px; padding: 6px 14px; }
+    .tweaks button { min-height: 40px; }
   }
   @media (max-width: 340px) { .row { grid-template-columns: 1fr; gap: 0; } }
 </style>
@@ -101,11 +120,11 @@
 </header>
 
 <details class="settings" id="settings">
-  <summary>Impostazioni Claude (per scrivere i testi qui)</summary>
+  <summary>Impostazioni Claude (per scrivere qui testi e style)</summary>
   <div>
-    <p class="note">Senza chiave, il pulsante dei testi prepara un prompt da incollare in Claude.
-      Con una chiave (da platform.claude.com) il testo viene scritto direttamente qui.
-      La chiave resta in questo browser e va solo ad Anthropic.</p>
+    <p class="note">Senza chiave, i pulsanti di Claude preparano un prompt da incollare nell'app di Claude.
+      Con una chiave (da platform.claude.com) il risultato arriva direttamente qui.
+      La chiave resta su questo dispositivo e va solo ad Anthropic.</p>
     <div class="field">
       <label for="apikey">Chiave API Anthropic</label>
       <input id="apikey" type="password" autocomplete="off" spellcheck="false">
@@ -121,9 +140,27 @@
 </details>
 
 <main>
-  <!-- ===================== MUSICA ===================== -->
+  <!-- ===================== IDEA ===================== -->
+  <section class="wide" aria-labelledby="h-idea">
+    <h2 id="h-idea">L'idea</h2>
+    <div class="field">
+      <label for="theme">Di cosa parla la canzone?</label>
+      <textarea id="theme" placeholder="es. una casa al mare venduta dopo la morte del padre"></textarea>
+    </div>
+    <div class="field">
+      <label for="artist">Artista di riferimento <span class="hint">(opzionale: ne prende il modo di scrivere e il suono, senza copiare né nominarlo)</span></label>
+      <input id="artist" placeholder="es. Renato Zero" autocomplete="off">
+    </div>
+    <div class="actions">
+      <button class="primary" id="btn-song">Crea canzone completa</button>
+      <span class="hint">Titolo, style e testo pensati insieme, con Claude.</span>
+    </div>
+    <p class="error" id="song-error" role="alert"></p>
+  </section>
+
+  <!-- ===================== STYLE ===================== -->
   <section aria-labelledby="h-music">
-    <h2 id="h-music">1 · Prompt musicale</h2>
+    <h2 id="h-music">1 · Style</h2>
     <div class="row">
       <div class="field"><label for="genre">Genere di partenza</label><select id="genre"></select></div>
       <div class="field"><label for="mood">Atmosfera</label><select id="mood"></select></div>
@@ -159,7 +196,12 @@
       <label for="extra">Note libere <span class="hint">(in inglese funziona meglio)</span></label>
       <input id="extra" placeholder="es. inspired by rainy Lisbon streets">
     </div>
-    <div class="actions"><button class="primary" id="btn-music">Genera prompt</button></div>
+    <div class="actions">
+      <button class="primary" id="btn-music">Genera (offline)</button>
+      <button id="btn-style-claude">Rifinisci con Claude</button>
+      <button id="btn-style-variants">3 varianti</button>
+    </div>
+    <p class="error" id="style-error" role="alert"></p>
 
     <div class="out" id="music-out" aria-live="polite">
       <div class="out-head"><h3>Style of Music</h3><button class="copy" data-copy="m-style">Copia</button></div>
@@ -170,15 +212,16 @@
       <div class="out-head"><h3>Struttura suggerita</h3><button class="copy" data-copy="m-structure">Copia</button></div>
       <pre id="m-structure"></pre>
     </div>
+    <div class="out" id="style-manual">
+      <div class="out-head"><h3>Prompt da incollare in Claude</h3><button class="copy" data-copy="style-manual-text">Copia</button></div>
+      <pre id="style-manual-text"></pre>
+    </div>
+    <div class="variants" id="style-variants"></div>
   </section>
 
   <!-- ===================== TESTO ===================== -->
   <section aria-labelledby="h-lyrics">
     <h2 id="h-lyrics">2 · Testo</h2>
-    <div class="field">
-      <label for="theme">Di cosa parla la canzone?</label>
-      <textarea id="theme" placeholder="es. una casa al mare venduta dopo la morte del padre"></textarea>
-    </div>
     <div class="row">
       <div class="field">
         <label for="language">Lingua</label>
@@ -194,465 +237,58 @@
     <div class="field"><label for="avoid">Da evitare <span class="hint">(opzionale)</span></label>
       <input id="avoid" placeholder="es. la parola 'cuore', il lieto fine"></div>
     <div class="field">
-      <label class="check"><input type="checkbox" id="link" checked> Usa stile e struttura del prompt musicale</label>
+      <label class="check"><input type="checkbox" id="link" checked> Usa lo style e la struttura qui accanto</label>
     </div>
     <div class="actions">
-      <button class="primary" id="btn-lyrics">Prepara il prompt</button>
-      <button id="btn-manual" hidden>Solo prompt da copiare</button>
+      <button class="primary" id="btn-lyrics">Scrivi il testo</button>
+      <button id="btn-lyrics-variants">3 varianti</button>
     </div>
     <p class="error" id="lyrics-error" role="alert"></p>
 
     <div class="out" id="lyrics-out" aria-live="polite">
-      <div id="title-wrap">
-        <div class="out-head"><h3>Titolo</h3><button class="copy" data-copy="l-title">Copia</button></div>
-        <pre id="l-title"></pre>
-      </div>
-      <div class="out-head"><h3 id="l-head">Lyrics</h3><button class="copy" data-copy="l-text">Copia</button></div>
+      <div class="out-head"><h3>Titolo</h3><button class="copy" data-copy="l-title">Copia</button></div>
+      <pre id="l-title"></pre>
+      <div class="out-head"><h3>Lyrics</h3><button class="copy" data-copy="l-text">Copia</button></div>
       <pre id="l-text"></pre>
     </div>
+    <div class="out" id="lyrics-manual">
+      <div class="out-head"><h3>Prompt da incollare in Claude</h3><button class="copy" data-copy="lyrics-manual-text">Copia</button></div>
+      <pre id="lyrics-manual-text"></pre>
+    </div>
+    <div class="variants" id="lyrics-variants"></div>
+
+    <hr class="divider">
+    <h3 class="hint" style="margin:0 0 8px;font-size:13px">Ritocca il testo</h3>
+    <div class="tweaks" id="tweaks">
+      <button data-action="chorus">Ritornello più forte</button>
+      <button data-action="raw">Più crudo</button>
+      <button data-action="poetic">Più poetico</button>
+      <button data-action="shorter">Accorcia</button>
+      <button data-action="ending">Cambia finale</button>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label for="tweak-note">Modifica a parole tue</label>
+      <input id="tweak-note" placeholder="es. aggiungi ironia nella seconda strofa">
+    </div>
+    <div class="actions"><button id="btn-tweak-custom" data-action="custom">Applica</button></div>
+  </section>
+
+  <!-- ===================== ARCHIVIO ===================== -->
+  <section class="wide" aria-labelledby="h-archive">
+    <h2 id="h-archive">3 · Archivio</h2>
+    <div class="actions">
+      <button class="primary" id="btn-save-song">Salva la canzone corrente</button>
+      <button id="btn-export">Esporta</button>
+      <button id="btn-import">Importa</button>
+      <input type="file" id="import-file" accept="application/json,.json" class="visually-hidden" tabindex="-1">
+    </div>
+    <p class="error" id="archive-error" role="alert"></p>
+    <p class="meta" id="archive-msg" aria-live="polite"></p>
+    <ul class="archive-list" id="archive-list"></ul>
+    <p class="empty" id="archive-empty">Nessuna canzone salvata. Quando ti piace un risultato, tocca "Salva la canzone corrente".</p>
   </section>
 </main>
 
-<script type="module">
-// =====================================================================
-// CATALOGO MUSICALE
-// =====================================================================
-const STYLE_MAX_CHARS = 1000;
-
-const GENRES = {
-  pop: { label: "Pop", bpm: [92, 124],
-    fusions: ["chamber pop", "art pop", "baroque pop", "sophisti-pop", "dream pop", "hyperpop textures"],
-    instruments: ["felt piano", "Juno-60 pads", "palm-muted electric guitar", "upright bass", "string quartet"] },
-  indie: { label: "Indie / Alternative", bpm: [84, 132],
-    fusions: ["math rock", "slowcore", "post-punk", "shoegaze", "midwest emo", "krautrock motorik"],
-    instruments: ["chorus-drenched guitars", "baritone guitar", "Wurlitzer", "brushed drums", "lap steel"] },
-  cantautorato: { label: "Cantautorato italiano", bpm: [66, 104],
-    fusions: ["Italian cantautore", "chanson", "bossa nova", "chamber jazz", "Mediterranean folk", "1970s Italian orchestral pop"],
-    instruments: ["fingerpicked classical guitar", "upright piano", "accordion", "pizzicato strings", "clarinet"] },
-  elettronica: { label: "Elettronica", bpm: [100, 140],
-    fusions: ["IDM", "UK garage", "ambient techno", "glitch", "minimal house", "footwork"],
-    instruments: ["modular synth arpeggios", "granular vocal chops", "TR-808", "FM bells", "tape-delayed Rhodes"] },
-  rnb: { label: "R&B / Neo-soul", bpm: [68, 98],
-    fusions: ["neo-soul", "alt-R&B", "jazz fusion", "lo-fi soul", "gospel"],
-    instruments: ["Rhodes with tremolo", "fretless bass", "Moog bass", "muted trumpet", "Hammond B3"] },
-  rock: { label: "Rock", bpm: [96, 150],
-    fusions: ["stoner", "post-rock", "desert rock", "garage", "progressive rock", "noise rock"],
-    instruments: ["fuzz bass", "Mellotron flutes", "12-string Rickenbacker", "baritone sax", "tom-heavy drums"] },
-  hiphop: { label: "Hip-hop", bpm: [78, 98],
-    fusions: ["jazz rap", "boom bap", "cloud rap", "drumless rap", "abstract hip-hop", "trap soul"],
-    instruments: ["dusty sampled strings", "SP-1200 drums", "upright bass loop", "vibraphone", "detuned choir sample"] },
-  folk: { label: "Folk / Acustico", bpm: [70, 116],
-    fusions: ["freak folk", "Appalachian", "Celtic", "nordic folk", "psych folk", "fado"],
-    instruments: ["nylon guitar", "banjo clawhammer", "hurdy-gurdy", "cello", "harmonium"] },
-  cinematic: { label: "Cinematico / Orchestrale", bpm: [60, 110],
-    fusions: ["neo-classical", "minimalism", "dark ambient", "spaghetti western", "chamber orchestra"],
-    instruments: ["prepared piano", "low brass", "celesta", "solo viola", "taiko ensemble"] },
-  jazz: { label: "Jazz", bpm: [72, 180],
-    fusions: ["modal jazz", "spiritual jazz", "nu jazz", "ECM-style chamber jazz", "Ethio-jazz"],
-    instruments: ["tenor sax", "double bass", "ride cymbal with rivets", "flugelhorn", "vibraphone"] },
-};
-
-const MOODS = {
-  malinconico: { label: "Malinconico", adjectives: ["bittersweet", "wistful", "rain-soaked", "nostalgic but unsentimental"], modes: ["Dorian", "Aeolian", "Mixolydian b6"] },
-  euforico: { label: "Euforico", adjectives: ["luminous", "ecstatic", "sun-bleached", "weightless"], modes: ["Lydian", "Ionian", "Mixolydian"] },
-  oscuro: { label: "Oscuro / Teso", adjectives: ["brooding", "nocturnal", "claustrophobic", "smoldering"], modes: ["Phrygian", "Locrian-tinged minor", "Harmonic minor", "Phrygian dominant"] },
-  intimo: { label: "Intimo", adjectives: ["hushed", "close-mic'd", "confessional", "tender"], modes: ["Ionian", "Dorian", "Lydian"] },
-  sognante: { label: "Sognante", adjectives: ["hazy", "floating", "half-remembered", "iridescent"], modes: ["Lydian", "Whole-tone colored major", "Mixolydian"] },
-  rabbioso: { label: "Rabbioso / Ribelle", adjectives: ["serrated", "defiant", "restless", "combustible"], modes: ["Phrygian", "Blues-inflected minor", "Aeolian"] },
-  romantico: { label: "Romantico", adjectives: ["candlelit", "aching", "slow-burning", "velvet"], modes: ["Ionian with borrowed iv", "Dorian", "Lydian"] },
-};
-
-const MELODY = [
-  "melody built on wide leaps (sixths and sevenths) resolving stepwise",
-  "chorus hook that starts on an off-beat and lands on the 9th",
-  "verse melody in a narrow range, chorus suddenly opens up an octave higher",
-  "call-and-response between lead vocal and an instrumental counter-melody",
-  "melodic line that avoids the tonic until the final chorus",
-  "syncopated phrasing that pulls against the beat",
-  "pentatonic hook bent with one unexpected chromatic passing note",
-  "descending chromatic line hidden under the chorus",
-  "motif introduced on an instrument in the intro, later sung as the hook",
-  "asymmetric phrases (5-bar and 7-bar) instead of predictable 4-bar loops",
-];
-const HARMONY = [
-  "modal interchange with a borrowed bVII and iv minor",
-  "chromatic mediant shift into the chorus",
-  "key change up a minor third for the last chorus",
-  "extended chords (maj9, m11, add13) instead of plain triads",
-  "pedal point in the bass while chords move above it",
-  "deceptive cadence before every chorus",
-  "tritone substitution in the turnaround",
-  "suspended chords that refuse to resolve until the outro",
-  "Picardy third at the very end",
-  "slow harmonic rhythm in verses, faster chord changes in the chorus",
-];
-const RHYTHM = [
-  "7/8 groove in the verses, straight 4/4 chorus",
-  "half-time chorus feel",
-  "3-against-2 polyrhythm between percussion and guitar",
-  "shuffled hi-hats over a straight kick",
-  "drums drop out completely in the second verse",
-  "6/8 lilt",
-  "ghost-note heavy snare with a lazy, behind-the-beat pocket",
-  "breakbeat that slowly builds from a single rim click",
-  "displaced kick pattern that feels like it is stumbling forward",
-  "tempo slowdown (ritardando) into the bridge",
-];
-const VOCALS = {
-  femminile: ["breathy female alto", "female mezzo with a raw upper register", "smoky female contralto"],
-  maschile: ["warm male baritone", "fragile male falsetto", "gravelly male tenor"],
-  duetto: ["male and female duet with overlapping harmonies", "intertwined duet voices answering each other"],
-  coro: ["small gospel-tinged choir", "stacked layered self-harmonies"],
-  strumentale: [],
-};
-const VOCAL_DETAILS = [
-  "intimate close-mic'd delivery", "spoken-word passages in the bridge",
-  "doubled vocals panned wide in the chorus", "subtle vocal fry on low notes",
-  "wordless vocal hook (ooh/aah) as a counter-melody", "ad-libs only in the final chorus",
-];
-const PRODUCTION = [
-  "analog tape saturation", "dry, upfront mix with very little reverb", "huge plate reverb on the snare only",
-  "lo-fi cassette warble in the intro", "room mics capturing the space", "sidechained pads breathing with the kick",
-  "wide stereo field with mono low end", "vinyl crackle that disappears when the chorus hits",
-  "sparse arrangement with lots of negative space", "glitchy stutter edits as transitions",
-];
-const ARRANGEMENT = [
-  "starts with solo voice and one instrument, builds layer by layer",
-  "false ending followed by a quiet coda",
-  "bridge strips everything back to voice and a single drone",
-  "instrumental break featuring an unexpected solo",
-  "outro that reprises the intro motif in a different key",
-  "chorus arrives early, after only one short verse",
-  "dynamic contrast: whispered verses, explosive choruses",
-];
-const ERAS = ["", "1970s", "1980s", "1990s", "2000s", "future-retro"];
-const CLICHES_BY_GENRE = {
-  pop: ["generic EDM drop", "four-chord loop", "auto-tune"],
-  indie: ["generic acoustic strumming", "whistling hook"],
-  cantautorato: ["melodramatic ballad", "generic Sanremo arrangement"],
-  elettronica: ["generic EDM drop", "supersaw build-up"],
-  rnb: ["generic trap hi-hats", "auto-tune"],
-  rock: ["generic power chords", "arena rock cliche"],
-  hiphop: ["generic trap beat", "auto-tune"],
-  folk: ["generic acoustic strumming", "stomp-clap"],
-  cinematic: ["epic trailer braams", "generic orchestral swell"],
-  jazz: ["elevator jazz", "smooth jazz"],
-};
-const CLICHES_COMMON = ["four-chord loop", "predictable chorus"];
-
-// =====================================================================
-// GENERATORE MUSICALE
-// =====================================================================
-// Generatore pseudo-casuale con seed (mulberry32): stesso seed = stesso prompt.
-function makeRng(seed) {
-  let a = seed >>> 0;
-  const next = () => {
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return {
-    int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)),
-    choice: (arr) => arr[Math.floor(next() * arr.length)],
-    sample(arr, k) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(next() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy.slice(0, Math.min(k, copy.length));
-    },
-  };
-}
-const uniq = (arr) => [...new Set(arr)];
-
-function structureFor(rng, boldness, instrumental) {
-  const v = instrumental ? "[Instrumental Section]" : "[Verse]";
-  const c = instrumental ? "[Main Theme]" : "[Chorus]";
-  const templates = [
-    ["[Intro]", v, "[Pre-Chorus]", c, v, c, "[Bridge]", c, "[Outro]"],
-    ["[Intro]", c, v, "[Pre-Chorus]", c, "[Breakdown]", "[Bridge]", c, "[Outro]"],
-    ["[Intro]", v, v, c, "[Interlude]", v, c, "[Coda]"],
-    ["[Intro]", v, c, "[Instrumental Break]", v, c, "[Bridge]", "[Final Chorus]", "[Fade Out]"],
-    ["[Cold Open]", v, "[Pre-Chorus]", c, "[Post-Chorus]", v, c, "[Bridge]", "[Breakdown]", c, "[Outro]"],
-  ];
-  return rng.choice(boldness === 1 ? templates.slice(0, 2) : templates);
-}
-
-function generateMusicPrompt(req) {
-  const seed = Number.isInteger(req.seed) ? req.seed : 1 + Math.floor(Math.random() * 999999);
-  const rng = makeRng(seed);
-  const genreKey = GENRES[req.genre] ? req.genre : "pop";
-  const genre = GENRES[genreKey];
-  const mood = MOODS[req.mood] || MOODS.malinconico;
-  const boldness = Math.max(1, Math.min(3, req.boldness || 2));
-  const instrumental = req.vocals === "strumentale";
-  const others = Object.entries(GENRES).filter(([k]) => k !== genreKey).map(([, g]) => g);
-
-  // Genere ibrido: piu audacia = piu fusioni, anche da altri generi.
-  const fusions = rng.sample(genre.fusions, 1);
-  if (boldness >= 2) fusions.push(rng.choice(rng.choice(others).fusions));
-  if (boldness === 3) fusions.push(rng.choice(rng.choice(others).fusions));
-  const genreLine = uniq(fusions).join(" meets ");
-
-  const era = req.era || rng.choice(ERAS);
-  const bpm = req.bpm || rng.int(...genre.bpm);
-  const mode = rng.choice(mood.modes);
-  const adjectives = rng.sample(mood.adjectives, 2);
-
-  // Strumentazione: base del genere + un elemento "estraneo" per sorprendere.
-  const instruments = rng.sample(genre.instruments, 2 + (boldness >= 2 ? 1 : 0));
-  if (boldness >= 2) instruments.push(rng.choice(rng.choice(others).instruments));
-
-  const n = boldness === 1 ? 1 : 2;
-  const melody = rng.sample(MELODY, n);
-  const harmony = rng.sample(HARMONY, n);
-  const rhythm = rng.sample(RHYTHM, boldness < 3 ? 1 : 2);
-  const production = rng.sample(PRODUCTION, 2);
-  const arrangement = rng.sample(ARRANGEMENT, 1);
-
-  const voiceLine = instrumental
-    ? "instrumental, no vocals"
-    : `${rng.choice(VOCALS[req.vocals] || VOCALS.femminile)}, ${rng.choice(VOCAL_DETAILS)}`;
-
-  // Ordine pensato per Suno: le prime parole pesano di piu.
-  const parts = [
-    `${adjectives.join(", ")} ${genreLine}` + (era ? `, ${era} influence` : ""),
-    `${bpm} BPM, ${mode} mode`,
-    voiceLine,
-    melody.join(", "),
-    harmony.join(", "),
-    rhythm.join(", "),
-    uniq(instruments).join(", "),
-    production.join(", "),
-    arrangement[0],
-  ];
-  if (req.extra && req.extra.trim()) parts.splice(1, 0, req.extra.trim());
-
-  const join = () => parts.filter(Boolean).join(". ") + ".";
-  let style = join();
-  // Se sfora il limite, togli i dettagli meno importanti dalla coda.
-  while (style.length > STYLE_MAX_CHARS && parts.length > 4) { parts.splice(-2, 1); style = join(); }
-  if (style.length > STYLE_MAX_CHARS) style = style.slice(0, STYLE_MAX_CHARS - 1) + ".";
-
-  return {
-    style,
-    exclude: uniq([...(CLICHES_BY_GENRE[genreKey] || []), ...CLICHES_COMMON]).join(", "),
-    structure: structureFor(rng, boldness, instrumental),
-    details: { genre: genreLine, era, bpm, mode, mood: mood.label, vocals: voiceLine },
-    seed,
-  };
-}
-
-// =====================================================================
-// TESTI
-// =====================================================================
-const MODEL = "claude-opus-5-5";
-
-const SYSTEM_PROMPT = `Sei un paroliere di grande mestiere, con l'orecchio di un poeta e il senso del ritmo di chi scrive per la voce. Scrivi testi destinati a Suno, che li canterà così come sono.
-
-Cosa rende un testo tuo:
-- Immagini concrete e specifiche al posto delle emozioni dichiarate. Non "sono triste": un dettaglio fisico, un oggetto, un gesto che lo fa sentire.
-- Almeno due o tre frasi ad effetto: versi brevi, memorabili, che ribaltano un'idea o accostano cose lontane. Il ritornello ne ruota attorno.
-- Una progressione: il testo racconta o scopre qualcosa. Il ponte cambia prospettiva (tempo, punto di vista, rivelazione), non ripete.
-- Rime vere ma non scontate: preferisci assonanze, rime interne e rime imperfette alle coppie prevedibili (cuore/amore, fire/desire, night/light, sole/parole). Mai forzare una parola solo per la rima.
-- Lingua viva e parlata, non aulica. Niente frasi fatte da canzone ("nel profondo del mio cuore", "stelle nel cielo", "you're my everything", "dance the night away").
-- Metrica cantabile: versi di lunghezza simile tra strofe corrispondenti, sillabe che cadono bene; il ritornello è più corto e ripetibile delle strofe.
-
-Formato per Suno:
-- Prima riga: TITOLO: <titolo>
-- Poi il testo, con ogni sezione introdotta da un meta-tag tra parentesi quadre ([Intro], [Verse 1], [Pre-Chorus], [Chorus], [Bridge], [Outro]...). Segui la struttura richiesta se c'è.
-- Puoi aggiungere brevi indicazioni d'interpretazione nei tag, es. [Verse 2 - whispered] o [Chorus - full band]. Le parti cantate senza parole vanno tra parentesi tonde: (ooh).
-- Nient'altro: niente commenti, spiegazioni o note prima o dopo il testo.`;
-
-const LANG_RULES = {
-  it: "Scrivi interamente in italiano, con accenti naturali sulle sillabe cantate.",
-  en: "Write entirely in English, with natural spoken stress on the sung syllables.",
-  bilingue: "Scrivi in italiano e inglese: strofe in italiano, ritornello in inglese (o il contrario se suona meglio). Il passaggio di lingua deve sembrare una scelta espressiva, non una traduzione: le due lingue dicono cose diverse.",
-};
-
-function buildUserPrompt(r) {
-  const lines = [`Tema della canzone: ${r.theme.trim()}`, LANG_RULES[r.language] || LANG_RULES.it];
-  if (r.mood) lines.push(`Atmosfera: ${r.mood}`);
-  if (r.pov) lines.push(`Punto di vista / voce narrante: ${r.pov}`);
-  if (r.images) lines.push(`Immagini o parole da intrecciare nel testo: ${r.images}`);
-  if (r.avoid) lines.push(`Da evitare: ${r.avoid}`);
-  if (r.structure?.length) lines.push("Struttura da seguire (meta-tag Suno): " + r.structure.join(" "));
-  if (r.musicStyle) lines.push(`Stile musicale su cui verrà cantato (adatta metrica e lunghezza dei versi al groove): ${r.musicStyle}`);
-  return lines.join("\n");
-}
-
-let sdkPromise = null;
-function loadSdk() {
-  sdkPromise ??= import("https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.8.0/+esm").then((m) => m.default || m.Anthropic);
-  return sdkPromise;
-}
-
-async function generateLyrics(r, apiKey) {
-  let Anthropic;
-  try { Anthropic = await loadSdk(); }
-  catch { throw new Error("Non riesco a caricare la libreria di Claude. Controlla la connessione e riprova."); }
-
-  const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
-  let response;
-  try {
-    // Streaming per evitare timeout; fallbacks "default" riprova su un altro
-    // modello se questo rifiuta la richiesta per policy.
-    response = await client.beta.messages.stream({
-      model: MODEL,
-      max_tokens: 32000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "high" },
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: buildUserPrompt(r) }],
-    }).finalMessage();
-  } catch (e) {
-    if (e instanceof Anthropic.AuthenticationError) throw new Error("La chiave API non è valida. Controllala nelle impostazioni.");
-    if (e instanceof Anthropic.RateLimitError) throw new Error("Troppe richieste in poco tempo. Riprova tra un minuto.");
-    if (e instanceof Anthropic.APIConnectionError) throw new Error("Impossibile raggiungere Claude. Controlla la connessione.");
-    if (e instanceof Anthropic.APIError) throw new Error(`Claude ha risposto con un errore (${e.status ?? "?"}): ${e.message}`);
-    throw e;
-  }
-
-  if (response.stop_reason === "refusal") throw new Error("Claude non ha scritto questo testo. Prova a riformulare il tema.");
-  let text = response.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-  if (response.stop_reason === "max_tokens") text += "\n\n[testo troncato]";
-
-  let title = "";
-  const nl = text.indexOf("\n");
-  const first = nl === -1 ? text : text.slice(0, nl);
-  if (/^TITOLO:/i.test(first)) { title = first.split(":").slice(1).join(":").trim(); text = text.slice(first.length).trim(); }
-  return { title, lyrics: text };
-}
-
-// =====================================================================
-// INTERFACCIA
-// =====================================================================
-const $ = (id) => document.getElementById(id);
-const BOLD = { 1: "Raffinato", 2: "Ibrido", 3: "Sperimentale" };
-const KEY_STORE = "suno-studio-apikey";
-let lastMusic = null;
-let apiKey = "";
-
-const store = {
-  get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
-  del(k) { try { localStorage.removeItem(k); } catch {} },
-};
-
-for (const [k, g] of Object.entries(GENRES)) $("genre").add(new Option(g.label, k));
-for (const [k, m] of Object.entries(MOODS)) $("mood").add(new Option(m.label, k));
-
-function refreshApiUi() {
-  const ready = Boolean(apiKey);
-  $("api-status").textContent = ready ? "Claude collegato" : "Claude non collegato · i testi diventano un prompt da copiare";
-  $("api-status").classList.toggle("ok", ready);
-  $("btn-lyrics").textContent = ready ? "Scrivi il testo" : "Prepara il prompt";
-  $("btn-manual").hidden = !ready;
-}
-apiKey = store.get(KEY_STORE);
-$("apikey").value = apiKey;
-refreshApiUi();
-
-$("btn-save-key").addEventListener("click", () => {
-  apiKey = $("apikey").value.trim();
-  if (apiKey && $("remember").checked) store.set(KEY_STORE, apiKey); else store.del(KEY_STORE);
-  refreshApiUi();
-  if (apiKey) $("settings").open = false;
-});
-$("btn-clear-key").addEventListener("click", () => {
-  apiKey = ""; $("apikey").value = ""; store.del(KEY_STORE); refreshApiUi();
-});
-
-$("boldness").addEventListener("input", (e) => { $("boldness-label").textContent = BOLD[e.target.value]; });
-
-const intOrNull = (v) => (v === "" || v == null || Number.isNaN(parseInt(v, 10)) ? null : parseInt(v, 10));
-
-$("btn-music").addEventListener("click", () => {
-  const d = generateMusicPrompt({
-    genre: $("genre").value, mood: $("mood").value, vocals: $("vocals").value,
-    era: $("era").value, boldness: parseInt($("boldness").value, 10),
-    bpm: intOrNull($("bpm").value), seed: intOrNull($("seed").value), extra: $("extra").value,
-  });
-  lastMusic = d;
-  $("m-style").textContent = d.style;
-  $("m-exclude").textContent = d.exclude;
-  $("m-structure").textContent = d.structure.join("\n");
-  $("m-meta").textContent = `${d.style.length} caratteri · seed ${d.seed} · ${d.details.bpm} BPM · ${d.details.mode}`;
-  $("music-out").classList.add("show");
-});
-
-function showLyrics({ title, body, heading }) {
-  $("title-wrap").style.display = title ? "" : "none";
-  $("l-title").textContent = title || "";
-  $("l-head").textContent = heading;
-  $("l-text").textContent = body;
-  $("lyrics-out").classList.add("show");
-}
-
-async function onLyrics(manual, btn) {
-  $("lyrics-error").textContent = "";
-  if (!$("theme").value.trim()) { $("lyrics-error").textContent = "Scrivi un tema per la canzone."; $("theme").focus(); return; }
-  const useMusic = $("link").checked && lastMusic;
-  const r = {
-    theme: $("theme").value, language: $("language").value, pov: $("pov").value.trim(),
-    images: $("images").value.trim(), avoid: $("avoid").value.trim(),
-    mood: useMusic ? lastMusic.details.mood : $("mood").selectedOptions[0].text,
-    structure: useMusic ? lastMusic.structure : [],
-    musicStyle: useMusic ? lastMusic.style : "",
-  };
-
-  if (manual || !apiKey) {
-    showLyrics({ heading: "Prompt da incollare in Claude", body: SYSTEM_PROMPT + "\n\n---\n\n" + buildUserPrompt(r) });
-    return;
-  }
-  const old = btn.textContent; btn.disabled = true; btn.textContent = "Scrivo… (fino a un minuto)";
-  try {
-    const out = await generateLyrics(r, apiKey);
-    showLyrics({ title: out.title, heading: "Lyrics", body: out.lyrics });
-  } catch (e) {
-    $("lyrics-error").textContent = e.message || "Qualcosa è andato storto. Riprova.";
-  } finally { btn.disabled = false; btn.textContent = old; }
-}
-$("btn-lyrics").addEventListener("click", (e) => onLyrics(false, e.currentTarget));
-$("btn-manual").addEventListener("click", (e) => onLyrics(true, e.currentTarget));
-
-document.addEventListener("click", async (e) => {
-  const id = e.target.dataset?.copy;
-  if (!id) return;
-  const text = $(id).textContent;
-  try { await navigator.clipboard.writeText(text); }
-  catch {
-    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
-    ta.select(); document.execCommand("copy"); ta.remove();
-  }
-  const old = e.target.textContent; e.target.textContent = "Copiato";
-  setTimeout(() => (e.target.textContent = old), 1200);
-});
-
-// App installabile: modalita offline e pulsante "Installa app".
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
-}
-let installPrompt = null;
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  installPrompt = e;
-  $("btn-install").classList.add("show");
-});
-$("btn-install").addEventListener("click", async () => {
-  if (!installPrompt) return;
-  installPrompt.prompt();
-  await installPrompt.userChoice;
-  installPrompt = null;
-  $("btn-install").classList.remove("show");
-});
-
-// Hook per i test.
-window.__suno = { generateMusicPrompt, buildUserPrompt, loadSdk };
-</script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -5,6 +5,19 @@ Strumento locale per preparare canzoni su Suno v6:
 1. **Prompt musicale**: genera il campo *Style of Music*, il campo *Exclude Styles* e una struttura di sezioni. Combina fusioni di generi, modi (Dorian, Lydian…), tecniche melodiche e armoniche, ritmi e produzione per allontanarsi dai cliché. Funziona offline.
 2. **Testo**: scrive il testo in italiano, inglese o bilingue con Claude, già formattato con i meta-tag di Suno (`[Verse]`, `[Chorus]`…). Senza chiave API prepara un prompt completo da incollare in Claude.
 
+## Cosa fa (v2)
+
+- **L'idea**: tema della canzone e **artista di riferimento** facoltativo. Claude ne imita il modo di
+  scrivere e il suono senza copiare versi e senza scriverne il nome (filtro automatico sullo style).
+- **Crea canzone completa**: titolo, style, esclusioni e testo pensati insieme.
+- **Style**: generatore a regole offline, oppure **Rifinisci con Claude** e **3 varianti**.
+- **Testo**: scrittura con Claude, **3 varianti** e **ritocchi** (ritornello, più crudo, più poetico,
+  accorcia, cambia finale, modifica libera).
+- **Archivio** sul dispositivo, con esporta/importa su file per il backup.
+- Senza chiave API, ogni pulsante di Claude prepara un prompt da incollare nell'app di Claude.
+
+Test: `npm test` (Node 22+).
+
 ## App per telefono (Android)
 
 La cartella `docs/` è un'app web installabile. Pubblicata su GitHub Pages, dal telefono:

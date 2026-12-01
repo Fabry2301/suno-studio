@@ -1,0 +1,343 @@
+// Collega l'interfaccia ai moduli: generatore, istruzioni, Claude, archivio.
+import { GENRES, MOODS } from "./catalog.js";
+import { generateMusicPrompt } from "./music.js";
+import { stripNames, clampStyle } from "./sanitize.js";
+import {
+  buildLyricsRequest, buildStyleRequest, buildSongRequest, buildRevisionRequest, manualPrompt,
+} from "./prompts.js";
+import { callClaude } from "./claude.js";
+import { createArchive } from "./archive.js";
+
+const $ = (id) => document.getElementById(id);
+const BOLD = { 1: "Raffinato", 2: "Ibrido", 3: "Sperimentale" };
+const KEY_STORE = "suno-studio-apikey";
+
+const store = {
+  get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+let archive;
+try { archive = createArchive(localStorage); } catch { archive = createArchive({ getItem: () => null, setItem: () => { throw new Error(); }, removeItem() {} }); }
+
+// Stato corrente della canzone.
+const state = { rules: null, style: null, lyrics: null };
+let apiKey = store.get(KEY_STORE);
+
+// ------------------------------------------------------------------ utilità
+const val = (id) => $(id).value.trim();
+const intOrNull = (v) => (v === "" || v == null || Number.isNaN(parseInt(v, 10)) ? null : parseInt(v, 10));
+const show = (id, on = true) => $(id).classList.toggle("show", on);
+
+async function busy(btn, label, fn) {
+  const buttons = document.querySelectorAll("button[data-claude]");
+  const old = btn.textContent;
+  buttons.forEach((b) => { b.disabled = true; });
+  btn.classList.add("busy");
+  btn.textContent = label;
+  try { await fn(); } finally {
+    btn.textContent = old;
+    btn.classList.remove("busy");
+    buttons.forEach((b) => { b.disabled = false; });
+    refreshTweaks();
+  }
+}
+
+function requireTheme(errorId) {
+  if (val("theme")) return true;
+  $(errorId).textContent = "Scrivi prima di cosa parla la canzone (in alto, \"L'idea\").";
+  $("theme").focus();
+  return false;
+}
+
+// ------------------------------------------------------------------ rendering
+function cleanStyle(result) {
+  const names = [val("artist"), ...(result.avoid_names || [])];
+  return {
+    ...result,
+    style: clampStyle(stripNames(result.style || "", names)),
+    exclude: stripNames(result.exclude || "", names),
+    structure: Array.isArray(result.structure) ? result.structure : [],
+  };
+}
+
+function renderStyle(s, meta) {
+  state.style = s;
+  $("m-style").textContent = s.style;
+  $("m-exclude").textContent = s.exclude;
+  $("m-structure").textContent = (s.structure || []).join("\n");
+  $("m-meta").textContent = meta || `${s.style.length} caratteri`;
+  show("music-out");
+  show("style-manual", false);
+}
+
+function renderLyrics(l) {
+  state.lyrics = { title: l.title || "", lyrics: l.lyrics || "" };
+  $("l-title").textContent = state.lyrics.title;
+  $("l-text").textContent = state.lyrics.lyrics;
+  show("lyrics-out");
+  show("lyrics-manual", false);
+  refreshTweaks();
+}
+
+function showManual(panel, request) {
+  $(`${panel}-manual-text`).textContent = manualPrompt(request);
+  show(`${panel}-manual`);
+  $(`${panel}-variants`).replaceChildren();
+}
+
+function renderVariants(panel, variants, onPick) {
+  const box = $(`${panel}-variants`);
+  box.replaceChildren();
+  (variants || []).forEach((v, i) => {
+    const card = document.createElement("div");
+    card.className = "variant";
+    const h = document.createElement("h4");
+    h.textContent = `${i + 1} · ${v.label || v.title || "Proposta"}`;
+    const pre = document.createElement("pre");
+    pre.textContent = panel === "style" ? v.style : v.lyrics;
+    const btn = document.createElement("button");
+    btn.textContent = "Usa questa";
+    btn.addEventListener("click", () => { onPick(v); box.replaceChildren(); });
+    card.append(h, pre, btn);
+    box.append(card);
+  });
+  if (!box.children.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "Claude non ha restituito proposte. Riprova.";
+    box.append(p);
+  }
+}
+
+function refreshTweaks() {
+  const has = Boolean(state.lyrics?.lyrics);
+  document.querySelectorAll("#tweaks button, #btn-tweak-custom").forEach((b) => { if (!b.classList.contains("busy")) b.disabled = !has; });
+}
+
+// ------------------------------------------------------------------ Claude
+/** Senza chiave mostra il prompt da copiare; con la chiave chiama Claude. */
+async function runClaude({ btn, panel, errorId, request, onResult }) {
+  $(errorId).textContent = "";
+  if (!apiKey) { showManual(panel, request); return; }
+  await busy(btn, "Scrivo… (fino a un minuto)", async () => {
+    try { onResult(await callClaude(request, apiKey)); }
+    catch (e) { $(errorId).textContent = e.message || "Qualcosa è andato storto. Riprova."; }
+  });
+}
+
+// ------------------------------------------------------------------ style
+function musicRequest() {
+  return {
+    genre: $("genre").value, mood: $("mood").value, vocals: $("vocals").value,
+    era: $("era").value, boldness: parseInt($("boldness").value, 10),
+    bpm: intOrNull($("bpm").value), seed: intOrNull($("seed").value), extra: $("extra").value,
+  };
+}
+
+function generateRules() {
+  const d = generateMusicPrompt(musicRequest());
+  state.rules = d;
+  renderStyle(d, `${d.style.length} caratteri · seed ${d.seed} · ${d.details.bpm} BPM · ${d.details.mode}`);
+  return d;
+}
+
+function styleClaudeRequest(variants) {
+  const rules = state.rules || generateRules();
+  return buildStyleRequest({
+    ingredients: rules.style, artist: val("artist"), notes: val("extra"),
+    vocals: $("vocals").selectedOptions[0].text, structure: rules.structure,
+  }, { variants });
+}
+
+// ------------------------------------------------------------------ testo
+function lyricsFields() {
+  const useStyle = $("link").checked && state.style;
+  return {
+    theme: val("theme"), language: $("language").value, pov: val("pov"),
+    images: val("images"), avoid: val("avoid"), artist: val("artist"),
+    mood: state.rules?.details.mood || $("mood").selectedOptions[0].text,
+    structure: useStyle ? state.style.structure : [],
+    musicStyle: useStyle ? state.style.style : "",
+  };
+}
+
+// ------------------------------------------------------------------ archivio
+function renderArchive() {
+  const items = archive.list();
+  const list = $("archive-list");
+  list.replaceChildren();
+  $("archive-empty").hidden = items.length > 0;
+  for (const item of items) {
+    const li = document.createElement("li");
+    const info = document.createElement("div");
+    info.className = "info";
+    const t = document.createElement("strong");
+    t.textContent = item.title || item.theme || "Senza titolo";
+    const s = document.createElement("span");
+    const date = new Date(item.savedAt).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" });
+    s.textContent = [date, item.artist].filter(Boolean).join(" · ");
+    info.append(t, s);
+    const btns = document.createElement("div");
+    btns.className = "btns";
+    const open = document.createElement("button");
+    open.textContent = "Apri";
+    open.addEventListener("click", () => openSong(item));
+    const del = document.createElement("button");
+    del.textContent = "Elimina";
+    del.setAttribute("aria-label", `Elimina ${t.textContent}`);
+    del.addEventListener("click", () => {
+      if (!confirm(`Eliminare "${t.textContent}" dall'archivio? Non si può annullare.`)) return;
+      archive.remove(item.id);
+      renderArchive();
+    });
+    btns.append(open, del);
+    li.append(info, btns);
+    list.append(li);
+  }
+}
+
+function openSong(item) {
+  if (item.theme) $("theme").value = item.theme;
+  $("artist").value = item.artist || "";
+  if (item.style) renderStyle({ style: item.style, exclude: item.exclude || "", structure: item.structure || [] });
+  if (item.lyrics) renderLyrics({ title: item.title, lyrics: item.lyrics });
+  $("archive-msg").textContent = `Aperta "${item.title || "Senza titolo"}".`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ------------------------------------------------------------------ eventi
+for (const [k, g] of Object.entries(GENRES)) $("genre").add(new Option(g.label, k));
+for (const [k, m] of Object.entries(MOODS)) $("mood").add(new Option(m.label, k));
+["btn-song", "btn-style-claude", "btn-style-variants", "btn-lyrics", "btn-lyrics-variants", "btn-tweak-custom"]
+  .forEach((id) => $(id).setAttribute("data-claude", ""));
+document.querySelectorAll("#tweaks button").forEach((b) => b.setAttribute("data-claude", ""));
+
+function refreshApiUi() {
+  const ready = Boolean(apiKey);
+  $("api-status").textContent = ready ? "Claude collegato" : "Claude non collegato · i pulsanti di Claude preparano un prompt da copiare";
+  $("api-status").classList.toggle("ok", ready);
+}
+$("apikey").value = apiKey;
+refreshApiUi();
+refreshTweaks();
+renderArchive();
+
+$("btn-save-key").addEventListener("click", () => {
+  apiKey = val("apikey");
+  if (apiKey && $("remember").checked) store.set(KEY_STORE, apiKey); else store.del(KEY_STORE);
+  refreshApiUi();
+  if (apiKey) $("settings").open = false;
+});
+$("btn-clear-key").addEventListener("click", () => { apiKey = ""; $("apikey").value = ""; store.del(KEY_STORE); refreshApiUi(); });
+$("boldness").addEventListener("input", (e) => { $("boldness-label").textContent = BOLD[e.target.value]; });
+
+$("btn-music").addEventListener("click", () => { $("style-error").textContent = ""; generateRules(); });
+
+$("btn-style-claude").addEventListener("click", (e) => runClaude({
+  btn: e.currentTarget, panel: "style", errorId: "style-error", request: styleClaudeRequest(false),
+  onResult: (r) => renderStyle(cleanStyle(r)),
+}));
+
+$("btn-style-variants").addEventListener("click", (e) => runClaude({
+  btn: e.currentTarget, panel: "style", errorId: "style-error", request: styleClaudeRequest(true),
+  onResult: (r) => renderVariants("style", (r.variants || []).map(cleanStyle), (v) => renderStyle(v)),
+}));
+
+$("btn-lyrics").addEventListener("click", (e) => {
+  if (!requireTheme("lyrics-error")) return;
+  runClaude({ btn: e.currentTarget, panel: "lyrics", errorId: "lyrics-error",
+    request: buildLyricsRequest(lyricsFields()), onResult: renderLyrics });
+});
+
+$("btn-lyrics-variants").addEventListener("click", (e) => {
+  if (!requireTheme("lyrics-error")) return;
+  runClaude({ btn: e.currentTarget, panel: "lyrics", errorId: "lyrics-error",
+    request: buildLyricsRequest(lyricsFields(), { variants: true }),
+    onResult: (r) => renderVariants("lyrics", r.variants, renderLyrics) });
+});
+
+$("btn-song").addEventListener("click", (e) => {
+  if (!requireTheme("song-error")) return;
+  const rules = state.rules || generateRules();
+  const f = lyricsFields();
+  const request = buildSongRequest({ ...f, ingredients: rules.style, vocals: $("vocals").selectedOptions[0].text });
+  if (!apiKey) { showManual("lyrics", request); $("lyrics-manual").scrollIntoView({ behavior: "smooth" }); return; }
+  runClaude({ btn: e.currentTarget, panel: "lyrics", errorId: "song-error", request,
+    onResult: (r) => { renderStyle(cleanStyle(r)); renderLyrics(r); } });
+});
+
+function tweak(btn, action) {
+  if (!state.lyrics?.lyrics) return;
+  if (action === "custom" && !val("tweak-note")) { $("lyrics-error").textContent = "Scrivi la modifica che vuoi."; $("tweak-note").focus(); return; }
+  runClaude({ btn, panel: "lyrics", errorId: "lyrics-error",
+    request: buildRevisionRequest({ ...state.lyrics, action, note: val("tweak-note"), artist: val("artist") }),
+    onResult: renderLyrics });
+}
+document.querySelectorAll("#tweaks button").forEach((b) => b.addEventListener("click", () => tweak(b, b.dataset.action)));
+$("btn-tweak-custom").addEventListener("click", (e) => tweak(e.currentTarget, "custom"));
+
+$("btn-save-song").addEventListener("click", () => {
+  $("archive-error").textContent = "";
+  if (!state.style && !state.lyrics) { $("archive-error").textContent = "Non c'è ancora niente da salvare: genera uno style o un testo."; return; }
+  try {
+    const saved = archive.save({
+      title: state.lyrics?.title || "", lyrics: state.lyrics?.lyrics || "",
+      style: state.style?.style || "", exclude: state.style?.exclude || "", structure: state.style?.structure || [],
+      artist: val("artist"), theme: val("theme"),
+    });
+    $("archive-msg").textContent = `Salvata "${saved.title || "Senza titolo"}".`;
+    renderArchive();
+  } catch (e) { $("archive-error").textContent = e.message; }
+});
+
+$("btn-export").addEventListener("click", () => {
+  const blob = new Blob([archive.exportJson()], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `suno-studio-archivio-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("btn-import").addEventListener("click", () => $("import-file").click());
+$("import-file").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  $("archive-error").textContent = "";
+  try {
+    const n = archive.importJson(await file.text());
+    $("archive-msg").textContent = n ? `Importate ${n} canzoni.` : "Nessuna canzone nuova nel file.";
+    renderArchive();
+  } catch (err) { $("archive-error").textContent = err.message; }
+});
+
+document.addEventListener("click", async (e) => {
+  const id = e.target.dataset?.copy;
+  if (!id) return;
+  const text = $(id).textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  const old = e.target.textContent; e.target.textContent = "Copiato";
+  setTimeout(() => (e.target.textContent = old), 1200);
+});
+
+// ------------------------------------------------------------------ app installabile
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; $("btn-install").classList.add("show"); });
+$("btn-install").addEventListener("click", async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  $("btn-install").classList.remove("show");
+});
+
+// Hook per i test nel browser.
+window.__suno = { state, renderVariants, cleanStyle, archive };
