@@ -2,7 +2,7 @@
 import {
   STYLE_MAX_CHARS, GENRES, MOODS, MELODY, HARMONY, RHYTHM, VOCALS, VOCAL_DETAILS,
   PRODUCTION, ARRANGEMENT, ERAS, CLICHES_BY_GENRE, CLICHES_COMMON,
-  CONCEPTS, TECHNIQUES, SIGNATURE_MOMENTS, ARCS,
+  CONCEPTS, TECHNIQUES, SIGNATURE_MOMENTS, ARCS, PRODUCTION_STYLES, KEYS,
 } from "./catalog.js";
 
 // Generatore pseudo-casuale con seed (mulberry32): stesso seed = stesso prompt.
@@ -49,6 +49,7 @@ export function rulesKey(req) {
   return JSON.stringify([
     req.genre, req.mood, req.vocals, req.era || "", req.boldness,
     req.bpm ?? null, req.seed ?? null, (req.extra || "").trim(), req.format || "compact",
+    req.lead || "", req.second || "", req.production || "", req.key || "",
   ]);
 }
 
@@ -75,7 +76,7 @@ function compactStyle(c) {
     c.melody.join(", "),
     c.harmony.join(", "),
     c.rhythm.join(", "),
-    c.instruments.join(", "),
+    c.instruments.map((i) => (i === c.lead ? `${i} as the lead instrument` : i)).join(", "),
     c.production.join(", "),
     c.arrangement[0],
   ];
@@ -96,8 +97,8 @@ function richStyle(c) {
   let moment = rng.choice(SIGNATURE_MOMENTS);
   if (c.instrumental) moment = moment.replace(/chorus/g, "main theme");
   const arc = rng.choice(ARCS[c.moodKey]);
-  const played = c.instruments.map((i) => TECHNIQUES[i] || i);
-  const lead = c.instruments.find((i) => !/low end|pulse|drums|bed|keeping time/.test(TECHNIQUES[i] || "")) || c.instruments[0];
+  const played = c.instruments.map((i) => (i === c.lead ? `${TECHNIQUES[i] || i}, up front as the lead` : TECHNIQUES[i] || i));
+  const lead = c.lead || c.instruments.find((i) => !/low end|pulse|drums|bed|keeping time/.test(TECHNIQUES[i] || "")) || c.instruments[0];
   const voice = c.instrumental ? `Instrumental only, the ${lead} carries the melody` : c.voiceLine;
 
   const parts = [
@@ -133,18 +134,25 @@ export function generateMusicPrompt(req) {
 
   const era = req.era || rng.choice(ERAS);
   const bpm = req.bpm || rng.int(...genre.bpm);
-  const mode = rng.choice(mood.modes);
+  const key = KEYS.includes(req.key) ? req.key : "";
+  const mode = (key ? `${key} ` : "") + rng.choice(mood.modes);
   const adjectives = rng.sample(mood.adjectives, 2);
 
   // Strumentazione: base del genere + un elemento "estraneo" per sorprendere.
   const instruments = rng.sample(genre.instruments, 2 + (boldness >= 2 ? 1 : 0));
   if (boldness >= 2) instruments.push(rng.choice(rng.choice(others).instruments));
+  // Strumenti scelti dall'utente: vanno in testa, la lista resta della stessa lunghezza.
+  const picked = uniq([req.lead, req.second].filter((i) => TECHNIQUES[i]));
+  const size = Math.max(uniq(instruments).length, picked.length + 1);
+  const finalInstruments = uniq([...picked, ...instruments]).slice(0, size);
+  const lead = TECHNIQUES[req.lead] ? req.lead : "";
 
   const n = boldness === 1 ? 1 : 2;
   const melody = rng.sample(MELODY, n);
   const harmony = rng.sample(HARMONY, n);
   const rhythm = rng.sample(RHYTHM, boldness < 3 ? 1 : 2);
-  const production = rng.sample(PRODUCTION, 2);
+  const preset = PRODUCTION_STYLES[req.production];
+  const production = rng.sample(preset ? preset.items : PRODUCTION, 2);
   const arrangement = rng.sample(ARRANGEMENT, 1);
 
   const voiceLine = instrumental
@@ -153,9 +161,9 @@ export function generateMusicPrompt(req) {
 
   const style = req.format === "rich"
     ? richStyle({ seed, moodKey: MOODS[req.mood] ? req.mood : "malinconico", instrumental, adjectives, genreLine, era, bpm, mode,
-      voiceLine, melody, harmony, rhythm, instruments: uniq(instruments), production, extra: req.extra })
+      voiceLine, melody, harmony, rhythm, instruments: finalInstruments, lead, production, extra: req.extra })
     : compactStyle({ adjectives, genreLine, era, bpm, mode, voiceLine, melody, harmony, rhythm,
-      instruments: uniq(instruments), production, arrangement, extra: req.extra });
+      instruments: finalInstruments, lead, production, arrangement, extra: req.extra });
 
   return {
     style,

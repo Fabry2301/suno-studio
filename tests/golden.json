@@ -1,6 +1,6 @@
 {
   "s42": {
-    "style": "wistful, nostalgic but unsentimental chanson meets post-rock meets trap soul, 1980s influence. 75 BPM, Mixolydian b6 mode. fragile male falsetto, subtle vocal fry on low notes. verse melody in a narrow range, chorus suddenly opens up an octave higher, melodic line that avoids the tonic until the final chorus. pedal point in the bass while chords move above it, tritone substitution in the turnaround. displaced kick pattern that feels like it is stumbling forward, 7/8 groove in the verses, straight 4/4 chorus. pizzicato strings, fingerpicked classical guitar, upright piano, tom-heavy drums. sparse arrangement with lots of negative space, dry, upfront mix with very little reverb. false ending followed by a quiet coda.",
+    "style": "wistful, nostalgic but unsentimental chanson meets nu-disco meets digital dub, 1980s influence. 75 BPM, Mixolydian b6 mode. fragile male falsetto, subtle vocal fry on low notes. verse melody in a narrow range, chorus suddenly opens up an octave higher, melodic line that avoids the tonic until the final chorus. pedal point in the bass while chords move above it, tritone substitution in the turnaround. displaced kick pattern that feels like it is stumbling forward, 7/8 groove in the verses, straight 4/4 chorus. pizzicato strings, fingerpicked classical guitar, upright piano, vibraphone. sparse arrangement with lots of negative space, dry, upfront mix with very little reverb. false ending followed by a quiet coda.",
     "exclude": "melodramatic ballad, generic Sanremo arrangement, four-chord loop, predictable chorus",
     "structure": [
       "[Cold Open]",
@@ -16,7 +16,7 @@
       "[Outro]"
     ],
     "details": {
-      "genre": "chanson meets post-rock meets trap soul",
+      "genre": "chanson meets nu-disco meets digital dub",
       "era": "1980s",
       "bpm": 75,
       "mode": "Mixolydian b6",

@@ -1,5 +1,5 @@
 // Collega l'interfaccia ai moduli: generatore, istruzioni, Claude, archivio.
-import { GENRES, MOODS } from "./catalog.js";
+import { GENRES, MOODS, ERAS, ERA_LABELS, PRODUCTION_STYLES, KEYS } from "./catalog.js";
 import { generateMusicPrompt, rulesKey } from "./music.js";
 import { cleanStyleText, clampStyle } from "./sanitize.js";
 import {
@@ -135,6 +135,7 @@ function musicRequest() {
     era: $("era").value, boldness: parseInt($("boldness").value, 10),
     bpm: intOrNull($("bpm").value), seed: intOrNull($("seed").value), extra: $("extra").value,
     format: $("style-format").value,
+    lead: $("lead").value, second: $("second").value, production: $("production").value, key: $("key").value,
   };
 }
 
@@ -220,6 +221,18 @@ function openSong(item) {
 // ------------------------------------------------------------------ eventi
 for (const [k, g] of Object.entries(GENRES)) $("genre").add(new Option(g.label, k));
 for (const [k, m] of Object.entries(MOODS)) $("mood").add(new Option(m.label, k));
+for (const e of ERAS.filter(Boolean)) $("era").add(new Option(ERA_LABELS[e] || e, e));
+for (const [k, p] of Object.entries(PRODUCTION_STYLES)) $("production").add(new Option(p.label, k));
+for (const k of KEYS) $("key").add(new Option(k, k));
+// Strumenti raggruppati per genere.
+for (const id of ["lead", "second"]) {
+  for (const g of Object.values(GENRES)) {
+    const group = document.createElement("optgroup");
+    group.label = g.label;
+    for (const i of g.instruments) group.append(new Option(i, i));
+    $(id).append(group);
+  }
+}
 ["btn-song", "btn-style-claude", "btn-style-variants", "btn-lyrics", "btn-lyrics-variants", "btn-tweak-custom"]
   .forEach((id) => $(id).setAttribute("data-claude", ""));
 document.querySelectorAll("#tweaks button").forEach((b) => b.setAttribute("data-claude", ""));

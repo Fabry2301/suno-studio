@@ -33,6 +33,33 @@ export const GENRES = {
   jazz: { label: "Jazz", bpm: [72, 180],
     fusions: ["modal jazz", "spiritual jazz", "nu jazz", "ECM-style chamber jazz", "Ethio-jazz"],
     instruments: ["tenor sax", "double bass", "ride cymbal with rivets", "flugelhorn", "vibraphone"] },
+  funk: { label: "Funk / Disco", bpm: [96, 124],
+    fusions: ["P-funk", "nu-disco", "boogie", "Italo disco", "jazz-funk", "Afro-funk"],
+    instruments: ["slap bass", "clavinet", "wah-wah rhythm guitar", "horn section", "disco strings"] },
+  latin: { label: "Latin", bpm: [88, 128],
+    fusions: ["cumbia", "salsa", "tropicália", "bolero", "Afro-Cuban son", "tango nuevo"],
+    instruments: ["congas", "tres cubano", "bandoneón", "güiro", "timbales"] },
+  reggae: { label: "Reggae / Dub", bpm: [66, 90],
+    fusions: ["roots reggae", "dub", "rocksteady", "lovers rock", "ska", "digital dub"],
+    instruments: ["offbeat skank guitar", "melodica", "deep dub bass", "bubbling organ", "one-drop drums"] },
+  metal: { label: "Metal", bpm: [90, 180],
+    fusions: ["doom metal", "post-metal", "sludge", "progressive metal", "blackgaze", "djent"],
+    instruments: ["drop-tuned 7-string guitar", "double-kick drums", "distorted bass", "gothic organ", "clean arpeggiated guitar"] },
+  blues: { label: "Blues / Soul", bpm: [64, 120],
+    fusions: ["Delta blues", "Chicago blues", "Southern soul", "Northern soul", "swamp blues", "desert blues"],
+    instruments: ["bottleneck slide guitar", "blues harp", "honky-tonk piano", "horn stabs", "hollow-body electric guitar"] },
+  country: { label: "Country / Americana", bpm: [70, 130],
+    fusions: ["Americana", "alt-country", "bluegrass", "outlaw country", "cosmic country", "Tex-Mex"],
+    instruments: ["pedal steel", "fiddle", "dobro", "mandolin", "twangy Telecaster"] },
+  ambient: { label: "Ambient / Downtempo", bpm: [60, 100],
+    fusions: ["ambient", "downtempo", "trip-hop", "drone", "new age revival", "dub techno"],
+    instruments: ["tape loops", "glass harmonica", "bowed vibraphone", "field recordings", "granular pads"] },
+  world: { label: "World / Afro", bpm: [90, 130],
+    fusions: ["Afrobeat", "highlife", "Ethio-groove", "Gnawa trance", "Balkan brass", "Tuareg desert rock"],
+    instruments: ["talking drum", "kora", "balafon", "oud", "gimbri"] },
+  synthwave: { label: "Synthwave / Retro", bpm: [84, 118],
+    fusions: ["synthwave", "darkwave", "vaporwave", "coldwave", "city pop", "new wave"],
+    instruments: ["gated-reverb drums", "DX7 electric piano", "LinnDrum", "analog brass synth", "arpeggiated bass synth"] },
 };
 
 export const MOODS = {
@@ -43,6 +70,14 @@ export const MOODS = {
   sognante: { label: "Sognante", adjectives: ["hazy", "floating", "half-remembered", "iridescent"], modes: ["Lydian", "Whole-tone colored major", "Mixolydian"] },
   rabbioso: { label: "Rabbioso / Ribelle", adjectives: ["serrated", "defiant", "restless", "combustible"], modes: ["Phrygian", "Blues-inflected minor", "Aeolian"] },
   romantico: { label: "Romantico", adjectives: ["candlelit", "aching", "slow-burning", "velvet"], modes: ["Ionian with borrowed iv", "Dorian", "Lydian"] },
+  nostalgico: { label: "Nostalgico", adjectives: ["sepia-toned", "faded", "warm-hearted", "homesick"], modes: ["Mixolydian", "Ionian with borrowed iv", "Dorian"] },
+  sereno: { label: "Sereno / Rilassato", adjectives: ["unhurried", "sunlit", "easygoing", "gently swaying"], modes: ["Ionian", "Lydian", "Mixolydian"] },
+  epico: { label: "Epico", adjectives: ["towering", "heroic", "widescreen", "triumphant"], modes: ["Aeolian", "Dorian", "Ionian with borrowed bVI"] },
+  misterioso: { label: "Misterioso", adjectives: ["shadowy", "enigmatic", "fog-bound", "whispering"], modes: ["Phrygian", "Whole-tone colored minor", "Harmonic minor"] },
+  giocoso: { label: "Giocoso / Ironico", adjectives: ["playful", "mischievous", "bouncy", "tongue-in-cheek"], modes: ["Ionian", "Mixolydian", "Lydian"] },
+  sensuale: { label: "Sensuale", adjectives: ["sultry", "slow-rolling", "late-night", "silky"], modes: ["Dorian", "Aeolian", "Mixolydian"] },
+  spirituale: { label: "Spirituale", adjectives: ["reverent", "luminous", "meditative", "uplifting"], modes: ["Dorian", "Mixolydian", "Lydian"] },
+  inquieto: { label: "Inquieto / Ansioso", adjectives: ["jittery", "uneasy", "flickering", "breathless"], modes: ["Locrian-tinged minor", "Phrygian", "Harmonic minor"] },
 };
 
 export const MELODY = [
@@ -115,7 +150,26 @@ export const ARRANGEMENT = [
   "dynamic contrast: whispered verses, explosive choruses",
 ];
 
-export const ERAS = ["", "1970s", "1980s", "1990s", "2000s", "future-retro"];
+export const ERAS = ["", "1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s", "future-retro"];
+
+export const ERA_LABELS = {
+  "1950s": "Anni '50", "1960s": "Anni '60", "1970s": "Anni '70", "1980s": "Anni '80",
+  "1990s": "Anni '90", "2000s": "Anni 2000", "2010s": "Anni 2010", "future-retro": "Retrofuturo",
+};
+
+// Suono / produzione scelto dall'utente (al posto della produzione casuale).
+export const PRODUCTION_STYLES = {
+  lofi: { label: "Lo-fi / casalingo", items: ["lo-fi cassette warble", "bedroom-recorded intimacy with tape hiss", "bit-crushed drums", "warped vinyl crackle"] },
+  analog: { label: "Analogico vintage", items: ["analog tape saturation", "room mics capturing the space", "vintage ribbon-mic warmth", "narrow 1960s-style stereo"] },
+  modern: { label: "Moderno pulito", items: ["crisp, polished modern mix", "punchy compressed drums", "wide stereo field with mono low end", "sidechained pads breathing with the kick"] },
+  live: { label: "Live in studio", items: ["live band recorded in one room", "natural bleed between instruments", "raw takes with minimal overdubs", "audible room ambience"] },
+  cinematic: { label: "Ampio cinematico", items: ["huge hall reverb", "slow-building dynamics", "wide cinematic stereo image", "deep sub swells under the climaxes"] },
+  minimal: { label: "Minimale / spoglio", items: ["sparse arrangement with lots of negative space", "dry, upfront mix with very little reverb", "only three or four elements at a time", "silence used as an instrument"] },
+  experimental: { label: "Sperimentale", items: ["glitchy stutter edits as transitions", "reversed textures", "granular time-stretching", "sudden dropouts and tape-stops"] },
+};
+
+// Tonalità (nota di base): si combina con il modo scelto dall'atmosfera.
+export const KEYS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
 export const CLICHES_BY_GENRE = {
   pop: ["generic EDM drop", "four-chord loop", "auto-tune"],
@@ -128,6 +182,15 @@ export const CLICHES_BY_GENRE = {
   folk: ["generic acoustic strumming", "stomp-clap"],
   cinematic: ["epic trailer braams", "generic orchestral swell"],
   jazz: ["elevator jazz", "smooth jazz"],
+  funk: ["generic disco loop", "cheesy slap-bass solo"],
+  latin: ["generic reggaeton beat", "auto-tune"],
+  reggae: ["generic tropical house", "cheesy steel drums"],
+  metal: ["generic chugging breakdown", "cookie-cutter metalcore"],
+  blues: ["generic 12-bar shuffle", "bar-band cliche"],
+  country: ["bro-country", "generic stomp-clap"],
+  ambient: ["generic chillout", "spa music"],
+  world: ["generic tribal drums", "stock world-music chants"],
+  synthwave: ["generic 80s pastiche", "cheesy saxophone solo"],
 };
 
 export const CLICHES_COMMON = ["four-chord loop", "predictable chorus"];
@@ -176,6 +239,54 @@ export const CONCEPTS = {
     ["Velvet Letter", "a melody written like a long sentence never finished"],
     ["Midnight Waltz Room", "a gentle sway everyone leans into"],
     ["Candle Orbit", "two voices circling the same note"],
+  ],
+  nostalgico: [
+    ["Polaroid Summer", "warm, slightly washed-out colors that never fully sharpen"],
+    ["Old Jukebox", "familiar shapes heard through worn speakers"],
+    ["Postcard Static", "a memory arriving with a little noise around it"],
+    ["Bicycle Evenings", "an easy loop that feels like a road you know by heart"],
+  ],
+  sereno: [
+    ["Slow Harbor", "everything moves at the pace of small waves"],
+    ["Sunday Window", "light, open space between every instrument"],
+    ["Linen Breeze", "soft textures gently lifting on each phrase"],
+    ["Garden Clock", "a relaxed groove that never hurries the melody"],
+  ],
+  epico: [
+    ["Mountain Engine", "layers stack like rock strata into a towering peak"],
+    ["Northern Banner", "a melody that marches forward and never retreats"],
+    ["Storm Cathedral", "huge spaces filled one wall at a time"],
+    ["Last Horizon", "a theme that keeps climbing toward one final summit"],
+  ],
+  misterioso: [
+    ["Locked Lighthouse", "a signal repeating from a place no one can reach"],
+    ["Fog Alphabet", "half-hidden motifs that only reveal themselves later"],
+    ["Hidden Stair", "harmonies stepping somewhere unexpected"],
+    ["Moth Radio", "faint voices drifting in from the edges of the mix"],
+  ],
+  giocoso: [
+    ["Rubber Parade", "bouncy figures tripping over each other on purpose"],
+    ["Pocket Circus", "tiny instruments playing a big show"],
+    ["Wink Machine", "rhythmic jokes that land just off the beat"],
+    ["Lemonade Riot", "sweet hooks with a cheeky sour twist"],
+  ],
+  sensuale: [
+    ["Velvet Hour", "a slow groove that leans back and takes its time"],
+    ["Silk Smoke", "notes that curl and linger in the air"],
+    ["Low Lamp", "warm, close sounds in a dim room"],
+    ["Midnight Pulse", "a heartbeat bass under breathy phrases"],
+  ],
+  spirituale: [
+    ["Open Sky Chapel", "voices and drones rising into a wide, bright space"],
+    ["River Prayer", "a repeated phrase that grows deeper with each pass"],
+    ["Lantern Procession", "a slow, steady walk toward the light"],
+    ["Quiet Bell", "one resonant tone that everything gathers around"],
+  ],
+  inquieto: [
+    ["Flicker Corridor", "a pulse that keeps changing lanes"],
+    ["Paper Thin Walls", "every small sound feels too close"],
+    ["Ticking Lungs", "short, breathless phrases chasing a nervous beat"],
+    ["Elevator Fault", "harmony that drops a step when you least expect it"],
   ],
 };
 
@@ -230,6 +341,51 @@ export const TECHNIQUES = {
   "double bass": "walking double bass carrying the low end",
   "ride cymbal with rivets": "sizzling riveted ride cymbal keeping time",
   "flugelhorn": "warm flugelhorn with long, soft phrases",
+  "slap bass": "popping slap bass locked to the kick as the low end",
+  "clavinet": "funky clavinet stabs syncopated against the groove",
+  "wah-wah rhythm guitar": "scratchy wah-wah rhythm guitar chopping sixteenths",
+  "horn section": "tight horn section punching short riffs",
+  "disco strings": "sweeping disco strings rising into the choruses",
+  "congas": "interlocking congas driving the pulse",
+  "tres cubano": "bright tres cubano playing a repeating montuno",
+  "bandoneón": "breathy bandoneón with dramatic swells",
+  "güiro": "scraping güiro keeping time",
+  "timbales": "crackling timbale fills between sections",
+  "offbeat skank guitar": "choppy offbeat skank guitar on every upbeat",
+  "melodica": "reedy melodica playing the lead melody",
+  "deep dub bass": "deep round dub bass as the low end",
+  "bubbling organ": "bubbling organ shuffle on the offbeats",
+  "one-drop drums": "one-drop drums with rimshots keeping time",
+  "drop-tuned 7-string guitar": "drop-tuned 7-string guitar with crushing low riffs",
+  "double-kick drums": "relentless double-kick drums driving the pulse",
+  "distorted bass": "distorted bass grinding as the low end",
+  "gothic organ": "gothic pipe organ chords looming in the background",
+  "clean arpeggiated guitar": "clean arpeggiated guitar ringing between the heavy parts",
+  "bottleneck slide guitar": "bottleneck slide guitar crying between vocal lines",
+  "blues harp": "wailing blues harp bending notes",
+  "honky-tonk piano": "rolling honky-tonk piano with barrelhouse fills",
+  "horn stabs": "punchy horn stabs accenting the chorus",
+  "hollow-body electric guitar": "warm hollow-body electric guitar with sparse licks",
+  "pedal steel": "weeping pedal steel gliding between chords",
+  "fiddle": "fiddle weaving a lively counter-melody",
+  "dobro": "resonant dobro slide answering the melody",
+  "mandolin": "tremolo-picked mandolin sparkling on top",
+  "twangy Telecaster": "twangy Telecaster with chicken-picked licks",
+  "tape loops": "slowly degrading tape loops as the harmonic bed",
+  "glass harmonica": "ethereal glass harmonica tones floating above",
+  "bowed vibraphone": "bowed vibraphone shimmering with endless sustain",
+  "field recordings": "field recordings of rain and distant streets as the bed",
+  "granular pads": "granular pads slowly morphing under everything",
+  "talking drum": "talking drum bending pitch in conversation with the voice",
+  "kora": "cascading kora patterns carrying the main motif",
+  "balafon": "woody balafon riffs interlocking with the rhythm",
+  "oud": "ornamented oud phrases in the gaps",
+  "gimbri": "hypnotic gimbri bass as the low end",
+  "gated-reverb drums": "huge gated-reverb drums keeping time",
+  "DX7 electric piano": "glassy DX7 electric piano chords",
+  "LinnDrum": "punchy LinnDrum machine pulse",
+  "analog brass synth": "bold analog brass synth playing the hook",
+  "arpeggiated bass synth": "pulsing arpeggiated bass synth as the low end",
 };
 
 // Momenti firma: eventi ricorrenti e udibili legati a una sezione.
@@ -262,4 +418,20 @@ export const ARCS = {
     "low growl → pressure builds → all-out eruption → abrupt stop"],
   romantico: ["candlelit intro → slow-burning verses → aching climax → tender coda",
     "first glance → growing warmth → full embrace → lingering last note"],
+  nostalgico: ["faded snapshot → warm recollection → bittersweet swell → gentle fade",
+    "old radio hum → familiar groove → heart-tugging chorus → last look back"],
+  sereno: ["soft morning → easy sway → open-hearted chorus → calm landing",
+    "still water → gentle current → sunny lift → quiet shore"],
+  epico: ["distant call → gathering forces → colossal climax → triumphant afterglow",
+    "lone voice → marching build → full-scale summit → ringing finale"],
+  misterioso: ["fog → a hidden pulse → revelation → the question remains",
+    "faint signal → growing suspicion → shadowy climax → unresolved silence"],
+  giocoso: ["cheeky intro → bouncing verses → silly-big chorus → playful button ending",
+    "tiptoe start → mischievous build → full-band romp → surprise stop"],
+  sensuale: ["low light → slow approach → simmering peak → lingering afterglow",
+    "whispered intro → rolling groove → heated chorus → soft exhale"],
+  spirituale: ["single drone → rising chant → radiant peak → quiet blessing",
+    "solitude → gathering voices → uplifting release → stillness"],
+  inquieto: ["nervous tick → tightening loop → frantic burst → uneasy calm",
+    "shallow breath → racing pulse → overload → abrupt cut"],
 };
