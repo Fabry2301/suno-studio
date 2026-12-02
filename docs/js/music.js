@@ -2,6 +2,7 @@
 import {
   STYLE_MAX_CHARS, GENRES, MOODS, MELODY, HARMONY, RHYTHM, VOCALS, VOCAL_DETAILS,
   PRODUCTION, ARRANGEMENT, ERAS, CLICHES_BY_GENRE, CLICHES_COMMON,
+  CONCEPTS, TECHNIQUES, SIGNATURE_MOMENTS, ARCS,
 } from "./catalog.js";
 
 // Generatore pseudo-casuale con seed (mulberry32): stesso seed = stesso prompt.
@@ -47,8 +48,71 @@ function structureFor(rng, boldness, instrumental) {
 export function rulesKey(req) {
   return JSON.stringify([
     req.genre, req.mood, req.vocals, req.era || "", req.boldness,
-    req.bpm ?? null, req.seed ?? null, (req.extra || "").trim(),
+    req.bpm ?? null, req.seed ?? null, (req.extra || "").trim(), req.format || "compact",
   ]);
+}
+
+function fitTo(parts, dropOrder) {
+  // parts: [{ key, text }]. Se sfora il limite, toglie le parti meno importanti secondo dropOrder.
+  const live = parts.filter((p) => p.text);
+  const join = () => live.map((p) => p.text).join(". ") + ".";
+  let style = join();
+  for (const key of dropOrder) {
+    if (style.length <= STYLE_MAX_CHARS) break;
+    const i = live.findIndex((p) => p.key === key);
+    if (i >= 0) { live.splice(i, 1); style = join(); }
+  }
+  if (style.length > STYLE_MAX_CHARS) style = style.slice(0, STYLE_MAX_CHARS - 1) + ".";
+  return style;
+}
+
+function compactStyle(c) {
+  // Ordine pensato per Suno: le prime parole pesano di piu.
+  const parts = [
+    `${c.adjectives.join(", ")} ${c.genreLine}` + (c.era ? `, ${c.era} influence` : ""),
+    `${c.bpm} BPM, ${c.mode} mode`,
+    c.voiceLine,
+    c.melody.join(", "),
+    c.harmony.join(", "),
+    c.rhythm.join(", "),
+    c.instruments.join(", "),
+    c.production.join(", "),
+    c.arrangement[0],
+  ];
+  if (c.extra && c.extra.trim()) parts.splice(1, 0, c.extra.trim());
+
+  const join = () => parts.filter(Boolean).join(". ") + ".";
+  let style = join();
+  // Se sfora il limite, togli i dettagli meno importanti dalla coda.
+  while (style.length > STYLE_MAX_CHARS && parts.length > 4) { parts.splice(-2, 1); style = join(); }
+  if (style.length > STYLE_MAX_CHARS) style = style.slice(0, STYLE_MAX_CHARS - 1) + ".";
+  return style;
+}
+
+function richStyle(c) {
+  // Estrazioni proprie (seed derivato): il formato compatto resta identico a parità di seed.
+  const rng = makeRng(c.seed ^ 0x5EED);
+  const [name, idea] = rng.choice(CONCEPTS[c.moodKey]);
+  let moment = rng.choice(SIGNATURE_MOMENTS);
+  if (c.instrumental) moment = moment.replace(/chorus/g, "main theme");
+  const arc = rng.choice(ARCS[c.moodKey]);
+  const played = c.instruments.map((i) => TECHNIQUES[i] || i);
+  const lead = c.instruments.find((i) => !/low end|pulse|drums|bed|keeping time/.test(TECHNIQUES[i] || "")) || c.instruments[0];
+  const voice = c.instrumental ? `Instrumental only, the ${lead} carries the melody` : c.voiceLine;
+
+  const parts = [
+    { key: "open", text: `${c.adjectives.join(", ")} ${c.genreLine}` + (c.era ? `, ${c.era} influence` : "") + `, built around "${name}": ${idea}` },
+    { key: "extra", text: (c.extra || "").trim() },
+    { key: "tempo", text: `Tempo: ${c.bpm} BPM, ${c.rhythm.join(", ")}` },
+    { key: "tonality", text: `Tonality: ${c.mode} mode, ${c.harmony.join(", ")}` },
+    { key: "voice", text: `Voice: ${voice}` },
+    { key: "melody", text: `Melody: ${c.melody.join(", ")}` },
+    { key: "instruments", text: `Instrumentation: ${played.join(", ")}` },
+    { key: "production", text: `Production: ${c.production.join(", ")}` },
+    { key: "moment", text: `Signature moments: ${moment}` },
+    { key: "arc", text: `Arc: ${arc}` },
+  ];
+  return fitTo(parts, ["melody", "production", "tonality", "tempo", "moment", "instruments", "arc", "extra"]);
 }
 
 export function generateMusicPrompt(req) {
@@ -87,25 +151,11 @@ export function generateMusicPrompt(req) {
     ? "instrumental, no vocals"
     : `${rng.choice(VOCALS[req.vocals] || VOCALS.femminile)}, ${rng.choice(VOCAL_DETAILS)}`;
 
-  // Ordine pensato per Suno: le prime parole pesano di piu.
-  const parts = [
-    `${adjectives.join(", ")} ${genreLine}` + (era ? `, ${era} influence` : ""),
-    `${bpm} BPM, ${mode} mode`,
-    voiceLine,
-    melody.join(", "),
-    harmony.join(", "),
-    rhythm.join(", "),
-    uniq(instruments).join(", "),
-    production.join(", "),
-    arrangement[0],
-  ];
-  if (req.extra && req.extra.trim()) parts.splice(1, 0, req.extra.trim());
-
-  const join = () => parts.filter(Boolean).join(". ") + ".";
-  let style = join();
-  // Se sfora il limite, togli i dettagli meno importanti dalla coda.
-  while (style.length > STYLE_MAX_CHARS && parts.length > 4) { parts.splice(-2, 1); style = join(); }
-  if (style.length > STYLE_MAX_CHARS) style = style.slice(0, STYLE_MAX_CHARS - 1) + ".";
+  const style = req.format === "rich"
+    ? richStyle({ seed, moodKey: MOODS[req.mood] ? req.mood : "malinconico", instrumental, adjectives, genreLine, era, bpm, mode,
+      voiceLine, melody, harmony, rhythm, instruments: uniq(instruments), production, extra: req.extra })
+    : compactStyle({ adjectives, genreLine, era, bpm, mode, voiceLine, melody, harmony, rhythm,
+      instruments: uniq(instruments), production, arrangement, extra: req.extra });
 
   return {
     style,

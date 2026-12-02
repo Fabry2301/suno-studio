@@ -45,3 +45,28 @@ test("rulesKey cambia quando cambiano le scelte e non per il seed casuale", () =
   assert.notEqual(rulesKey(a), rulesKey({ ...a, mood: "oscuro" }));
   assert.notEqual(rulesKey(a), rulesKey({ ...a, seed: 5 }));
 });
+
+test("formato ricco: concept, blocchi, momento firma e arco, entro 1000 caratteri", () => {
+  for (const genre of Object.keys(GENRES))
+    for (const vocals of ["femminile", "strumentale"])
+      for (const boldness of [1, 2, 3]) {
+        const r = generateMusicPrompt({ genre, mood: "sognante", vocals, boldness, format: "rich", extra: "x".repeat(200) });
+        assert.ok(r.style.length <= 1000, `${genre}/${vocals}/${boldness}: ${r.style.length}`);
+        assert.match(r.style, /built around "[^"]+": /);
+        assert.match(r.style, /Voice: /);
+        assert.match(r.style, /Arc: .+ → /);
+      }
+  const r = generateMusicPrompt({ genre: "folk", mood: "intimo", vocals: "strumentale", boldness: 2, format: "rich", seed: 9 });
+  assert.match(r.style, /Instrumental only/);
+  assert.match(r.style, /Signature moments: /);
+  assert.doesNotMatch(r.style.match(/Signature moments: [^.]*/)[0], /chorus/i);
+});
+
+test("formato ricco: stesso seed, stesso style; il compatto non cambia", () => {
+  const req = { genre: "pop", mood: "euforico", vocals: "femminile", boldness: 2, seed: 123 };
+  const rich = generateMusicPrompt({ ...req, format: "rich" });
+  assert.equal(rich.style, generateMusicPrompt({ ...req, format: "rich" }).style);
+  assert.deepEqual(rich.structure, generateMusicPrompt(req).structure);
+  assert.equal(generateMusicPrompt({ ...req, format: "compact" }).style, generateMusicPrompt(req).style);
+  assert.notEqual(rulesKey({ ...req, format: "rich" }), rulesKey({ ...req, format: "compact" }));
+});

@@ -11,6 +11,8 @@ Strumento locale per preparare canzoni su Suno v6:
   scrivere e il suono senza copiare versi e senza scriverne il nome (filtro automatico sullo style).
 - **Crea canzone completa**: titolo, style, esclusioni e testo pensati insieme.
 - **Style**: generatore a regole offline, oppure **Rifinisci con Claude** e **3 varianti**.
+  **Formato style**: *Ricco* (concept sonoro con un nome, blocchi Tempo / Tonality / Voice /
+  Instrumentation / Production, momenti firma e arco emotivo) oppure *Compatto* (descrizione densa).
 - **Testo**: scrittura con Claude, **3 varianti** e **ritocchi** (ritornello, più crudo, più poetico,
   accorcia, cambia finale, modifica libera).
 - **Archivio** sul dispositivo, con esporta/importa su file per il backup.

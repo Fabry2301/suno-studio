@@ -131,3 +131,135 @@ export const CLICHES_BY_GENRE = {
 };
 
 export const CLICHES_COMMON = ["four-chord loop", "predictable chorus"];
+
+// ---------------------------------------------------------------- formato "ricco"
+// Concept sonori: un nome inventato e cosa significa in musica.
+export const CONCEPTS = {
+  malinconico: [
+    ["Salt Clock", "time measured by tides instead of beats"],
+    ["Paper Harbor", "a port where every sound arrives already faded"],
+    ["Last Tram Home", "a melody that keeps leaving before it resolves"],
+    ["Rain Archive", "old phrases replayed softer each time they return"],
+  ],
+  euforico: [
+    ["Glass Sunrise", "every section opens brighter than the last"],
+    ["Kite Engine", "a groove that keeps lifting off the downbeat"],
+    ["Open Window City", "the mix widens as if the walls were removed"],
+    ["Gold Static", "sparkling noise that turns into harmony"],
+  ],
+  oscuro: [
+    ["Iron Lullaby", "a tender melody trapped inside a mechanical pulse"],
+    ["Low Tide Engine", "the bass slowly swallows everything above it"],
+    ["Basement Choir", "voices heard through concrete, close and muffled"],
+    ["Red Signal", "a single repeated note that never stops warning"],
+  ],
+  intimo: [
+    ["Kitchen Light", "sounds of one small room, close enough to touch"],
+    ["Two Chairs", "two instruments talking quietly, never at once"],
+    ["Pencil Sketch", "a bare arrangement where every detail is audible"],
+    ["Breath Map", "phrases shaped by breathing rather than bars"],
+  ],
+  sognante: [
+    ["Cloud Cartography", "harmonies that drift slowly, like weather"],
+    ["Velvet Satellite", "a melody orbiting a fixed drone"],
+    ["Half Asleep Radio", "music tuned in and out of focus"],
+    ["Mirror Garden", "motifs that return reversed and reflected"],
+  ],
+  rabbioso: [
+    ["Broken Metronome", "a pulse that lurches and refuses to settle"],
+    ["Wire Fence", "tight, serrated riffs pulled taut against the beat"],
+    ["Static Riot", "noise bursts that break into every phrase"],
+    ["Hammer and Match", "short percussive hits followed by sudden fire"],
+  ],
+  romantico: [
+    ["Slow Lantern", "a warm glow that grows one instrument at a time"],
+    ["Velvet Letter", "a melody written like a long sentence never finished"],
+    ["Midnight Waltz Room", "a gentle sway everyone leans into"],
+    ["Candle Orbit", "two voices circling the same note"],
+  ],
+};
+
+// Come si suona ogni strumento e che ruolo ha nel brano.
+export const TECHNIQUES = {
+  "felt piano": "felt piano with soft repeated chords as the harmonic bed",
+  "Juno-60 pads": "slow-attack Juno-60 pads breathing under the verses",
+  "palm-muted electric guitar": "palm-muted electric guitar ticking out the eighth-note pulse",
+  "upright bass": "upright bass with round, plucked notes carrying the low end",
+  "string quartet": "string quartet with close-voiced sustains and short pizzicato answers",
+  "chorus-drenched guitars": "chorus-drenched guitars shimmering on arpeggiated chords",
+  "baritone guitar": "twangy baritone guitar doubling the bass line",
+  "Wurlitzer": "slightly overdriven Wurlitzer comping off the beat",
+  "brushed drums": "brushed drums with a soft swishing pulse",
+  "lap steel": "lap steel sliding long notes between phrases",
+  "fingerpicked classical guitar": "fingerpicked classical guitar carrying the main motif",
+  "upright piano": "slightly detuned upright piano with soft-pedal chords",
+  "accordion": "accordion swelling only between vocal phrases",
+  "pizzicato strings": "pizzicato strings as a gentle rhythmic counterpoint",
+  "clarinet": "low-register clarinet weaving a counter-melody",
+  "modular synth arpeggios": "modular synth arpeggios slowly opening their filter",
+  "granular vocal chops": "granular vocal chops as a stuttering rhythmic color",
+  "TR-808": "TR-808 with a long decaying kick as the low end",
+  "FM bells": "glassy FM bells answering the melody",
+  "tape-delayed Rhodes": "tape-delayed Rhodes chords echoing off the grid",
+  "Rhodes with tremolo": "Rhodes with slow tremolo holding extended chords",
+  "fretless bass": "singing fretless bass with slides between notes",
+  "Moog bass": "warm Moog bass locked tight to the kick",
+  "muted trumpet": "Harmon-muted trumpet answering the vocal lines",
+  "Hammond B3": "Hammond B3 with Leslie swirl swelling into the choruses",
+  "fuzz bass": "fuzz bass grinding under the riffs",
+  "Mellotron flutes": "Mellotron flutes as a wobbly vintage color",
+  "12-string Rickenbacker": "jangly 12-string electric ringing open chords",
+  "baritone sax": "honking baritone sax doubling the riff",
+  "tom-heavy drums": "tom-heavy tribal drums driving the pulse",
+  "dusty sampled strings": "dusty sampled strings looped as the harmonic bed",
+  "SP-1200 drums": "crunchy 12-bit sampled drums with a lazy swing",
+  "upright bass loop": "looped upright bass phrase as the low end",
+  "vibraphone": "soft-mallet vibraphone with motor vibrato",
+  "detuned choir sample": "detuned choir sample hovering in the background",
+  "nylon guitar": "nylon guitar with fingertip harmonics as the lead motif",
+  "banjo clawhammer": "clawhammer banjo rolling a hypnotic pattern",
+  "hurdy-gurdy": "droning hurdy-gurdy holding a pedal tone",
+  "cello": "bowed cello with long, expressive lines",
+  "harmonium": "breathy harmonium chords pumping under the voice",
+  "prepared piano": "prepared piano with muted, percussive notes",
+  "low brass": "low brass chorales swelling at section changes",
+  "celesta": "celesta sprinkling high, delicate figures",
+  "solo viola": "solo viola carrying a dark lyrical counter-melody",
+  "taiko ensemble": "distant taiko ensemble marking the big moments",
+  "tenor sax": "breathy tenor sax with expressive bends",
+  "double bass": "walking double bass carrying the low end",
+  "ride cymbal with rivets": "sizzling riveted ride cymbal keeping time",
+  "flugelhorn": "warm flugelhorn with long, soft phrases",
+};
+
+// Momenti firma: eventi ricorrenti e udibili legati a una sezione.
+export const SIGNATURE_MOMENTS = [
+  "every chorus ends on a two-beat silence before the band crashes back in",
+  "the intro motif returns in the outro slowed down with a tape-stop",
+  "a single sustained note rises through the bridge until the final chorus",
+  "the drums drop out for one bar before each chorus, leaving the lead exposed",
+  "the last chorus modulates up a whole step with a sudden swell",
+  "a reversed cymbal swell leads into every new section",
+  "the lead motif is echoed by a different instrument each time it returns",
+  "the bridge switches to half-time and the bass plays alone for two bars",
+  "one unexpected chord colors the end of every chorus",
+  "a filtered, radio-like version of the main theme appears in the intro",
+];
+
+// Archi emotivi: come cambiano energia e tessitura lungo il brano.
+export const ARCS = {
+  malinconico: ["hushed memory → swaying confession → open-hearted release → single instrument and breath",
+    "grey stillness → slow-building ache → bittersweet lift → quiet acceptance"],
+  euforico: ["spark → rising pulse → full-band lift-off → radiant final chorus",
+    "morning hum → bouncing groove → weightless breakdown → euphoric peak"],
+  oscuro: ["cold drone → creeping pulse → crushing climax → ringing aftermath",
+    "whispered threat → tightening groove → violent eruption → hollow silence"],
+  intimo: ["one voice in a room → second instrument joins → gentle swell → back to the room",
+    "close whisper → warm conversation → quiet confession → fading breath"],
+  sognante: ["drifting haze → slow focus → floating peak → dissolve into reverb",
+    "half-asleep → gentle current → iridescent bloom → weightless fade"],
+  rabbioso: ["restless tension → serrated build → explosive release → defiant final stomp",
+    "low growl → pressure builds → all-out eruption → abrupt stop"],
+  romantico: ["candlelit intro → slow-burning verses → aching climax → tender coda",
+    "first glance → growing warmth → full embrace → lingering last note"],
+};

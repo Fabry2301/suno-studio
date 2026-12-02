@@ -18,22 +18,55 @@ Formato del testo per Suno:
 
 Se ti viene indicato un artista di riferimento, ne assorbi il modo di scrivere come farebbe un allievo di talento: temi, registro, sguardo, figure retoriche, il modo di rivolgersi a chi ascolta, come costruisce i ritornelli. Il testo resta interamente tuo: nessun verso, titolo o frase riconoscibile di canzoni esistenti, nemmeno parafrasati, e mai il nome dell'artista.`;
 
-export const STYLE_SYSTEM = `You are a record producer who writes the "Style of Music" field for Suno. Your prompts make Suno produce original, non-generic songs.
+const STYLE_ROLE = `You are a record producer and sound designer who writes the "Style of Music" field for Suno. Your prompts give every song its own sonic world, so Suno produces something original instead of a genre average.`;
 
-Rules:
-- Write in English, as a dense comma-and-period separated description, at most 1000 characters (aim for 500-900).
-- The first words matter most: open with mood and the (possibly hybrid) genre, then tempo and key/mode, then the voice (timbre, register, delivery), then melody, harmony, rhythm, instrumentation, production and arrangement.
+const STYLE_RICH_FORMAT = `Format (rich): one dense paragraph in English, 750-1000 characters, never more than 1000.
+1. Opening (the words Suno weighs most): mood and the (possibly hybrid) genre, then an invented concept name in double quotes followed by a colon and one clause saying what it means musically. Example: Nocturnal dream-folk meets slow trip-hop, built around "Salt Clock": time measured by tides instead of beats.
+2. Then labeled blocks, each written as "Label: content.", in this order:
+   Tempo: BPM and the feel of the pulse (pocket, swing, half-time, meter).
+   Tonality: key or mode and the harmonic moves that define it (modal interchange, chromatic mediants, pedal points, extended chords, key change).
+   Voice: timbre, register, delivery, doubles and harmonies, effects. For an instrumental write "Instrumental only" and name the instrument that carries the melody.
+   Instrumentation: 4-6 instruments, each with how it is played and its role (lead motif, harmonic bed, low end, pulse, color).
+   Production: space, saturation, stereo image, mix balance.
+   Signature moments: one or two recurring, clearly audible events that embody the concept and make the song recognizable, each tied to a section (e.g. every chorus ends on a two-beat silence).
+   Arc: 3-5 stages joined by " → ", describing how energy and texture change across the song.`;
+
+const STYLE_COMPACT_FORMAT = `Format (compact): a dense comma-and-period separated description in English, at most 1000 characters (aim for 500-900). Open with mood and the (possibly hybrid) genre, then tempo and key/mode, then the voice (timbre, register, delivery), then melody, harmony, rhythm, instrumentation, production and arrangement. No labels.`;
+
+const STYLE_RULES = `Rules:
+- Every image or idea must become something audible: a playing technique, an instrument, a rhythm, a harmonic move, a mix choice. No pseudo-science or abstract claims nobody can hear ("quantum frequency ratios", "logarithmic", "infinite", "from another universe").
+- Describe only what is there. Negatives ("avoid", "no", "without", "never") belong in Exclude Styles, not in the style; the only exception is "Instrumental only".
+- No contradictions: tempo, groove, instruments, voice and mood must fit each other. Do not ask for "no recognizable melody" and "catchy" at the same time.
 - Be concrete and musical: name techniques, instruments, eras and production choices, not vague adjectives.
 - You receive "ingredients" from a random generator: keep what fits together, drop or adapt what clashes, and make the whole coherent and singable.
 - Never write the name of any artist, band, band member, song or album: Suno rejects them. Describe the sound instead.
-- "Exclude Styles" lists the clichés that would make this song generic (comma separated, short).
+- "Exclude Styles" lists the clichés and the things to avoid that would make this song generic (comma separated, short).
 - "Structure" is the sequence of Suno meta-tags for the sections, in square brackets.`;
 
-const SONG_SYSTEM = `${LYRICS_SYSTEM}
+export const STYLE_FORMATS = ["rich", "compact"];
 
-Scrivi anche il prompt di stile musicale per la stessa canzone, pensato insieme al testo (la metrica dei versi deve stare sul groove). Per lo stile valgono queste regole:
+/** Istruzioni per lo style nel formato scelto ("rich" con concept e blocchi, "compact" a elenco). */
+export function styleSystem(format = "rich") {
+  const fmt = format === "compact" ? STYLE_COMPACT_FORMAT : STYLE_RICH_FORMAT;
+  return `${STYLE_ROLE}
 
-${STYLE_SYSTEM}`;
+${fmt}
+
+${STYLE_RULES}`;
+}
+
+export const STYLE_SYSTEM = styleSystem("rich");
+
+function songSystem(format) {
+  const tie = format === "compact" ? "" : `
+
+Collega style e testo: l'arco (Arc) segue le sezioni del testo e ogni "signature moment" cade sulla sezione indicata. Puoi richiamarli nei meta-tag del testo, es. [Chorus - stops on a two-beat silence].`;
+  return `${LYRICS_SYSTEM}
+
+Scrivi anche il prompt di stile musicale per la stessa canzone, pensato insieme al testo (la metrica dei versi deve stare sul groove).${tie} Per lo stile valgono queste regole:
+
+${styleSystem(format)}`;
+}
 
 // ---------------------------------------------------------------- schemi
 
@@ -47,7 +80,7 @@ const variantsOf = (item) => obj({ variants: { type: "array", items: item, descr
 const F = {
   title: str("Titolo della canzone."),
   lyrics: str("Testo completo con i meta-tag di sezione tra parentesi quadre."),
-  style: str("Style of Music in inglese, massimo 1000 caratteri, senza nomi di artisti, band, canzoni o album."),
+  style: str("Style of Music in inglese, massimo 1000 caratteri, nel formato richiesto, senza nomi di artisti, band, canzoni o album."),
   exclude: str("Exclude Styles: cliché da evitare, separati da virgole."),
   structure: strList("Sequenza dei meta-tag di sezione, es. [Intro], [Verse], [Chorus]."),
   avoid_names: strList("Tutti i nomi di artisti, band, membri, canzoni o album collegati al riferimento, da tenere fuori dallo style."),
@@ -109,10 +142,12 @@ export function buildStyleRequest(r, { variants = false } = {}) {
   if (r.vocals) lines.push(`Voice: ${r.vocals}`);
   if (r.notes) lines.push(`Notes from the songwriter: ${r.notes}`);
   if (r.structure?.length) lines.push(`Suggested structure: ${r.structure.join(" ")}`);
-  if (variants) lines.push("Write three clearly different proposals (different genre blend, groove or production), not three versions of the same idea.");
+  if (variants) lines.push(r.format === "compact"
+    ? "Write three clearly different proposals (different genre blend, groove or production), not three versions of the same idea."
+    : "Write three clearly different proposals, each with its own concept, genre blend and signature moments, not three versions of the same idea.");
   return {
     kind: variants ? "style-variants" : "style",
-    system: STYLE_SYSTEM,
+    system: styleSystem(r.format),
     user: lines.join("\n"),
     schema: variants ? variantsOf(STYLE_VARIANT) : STYLE_SCHEMA,
     effort: "medium",
@@ -124,7 +159,7 @@ export function buildSongRequest(r) {
   if (r.ingredients) lines.push(`Ingredienti musicali di partenza (in inglese, da rendere coerenti): ${r.ingredients}`);
   if (r.vocals) lines.push(`Voce: ${r.vocals}`);
   if (r.artist) lines.push(soundArtistLine(r.artist));
-  return { kind: "song", system: SONG_SYSTEM, user: lines.join("\n"), schema: SONG_SCHEMA, effort: "high" };
+  return { kind: "song", system: songSystem(r.format), user: lines.join("\n"), schema: SONG_SCHEMA, effort: "high" };
 }
 
 const REVISION_TEXT = {

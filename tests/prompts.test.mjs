@@ -103,3 +103,28 @@ test("parseManualAnswer: con varianti prende la prima, tollera markdown", () => 
 test("parseManualAnswer: testo senza etichette diventa il testo della canzone", () => {
   assert.deepEqual(parseManualAnswer("[Verse]\nsolo testo"), { lyrics: "[Verse]\nsolo testo" });
 });
+
+test("style ricco (predefinito): concept, blocchi etichettati, niente negazioni nello style", () => {
+  const r = buildStyleRequest({ ingredients: "x" });
+  for (const label of ["Tempo:", "Tonality:", "Voice:", "Instrumentation:", "Production:", "Signature moments:", "Arc:"])
+    assert.ok(r.system.includes(label), label);
+  assert.match(r.system, /concept name/);
+  assert.match(r.system, /Negatives .* belong in Exclude Styles/);
+  assert.match(r.system, /pseudo-science/);
+});
+
+test("style compatto: niente blocchi etichettati, stesse regole sui nomi", () => {
+  const r = buildStyleRequest({ ingredients: "x", format: "compact" });
+  assert.doesNotMatch(r.system, /Signature moments:/);
+  assert.match(r.system, /Never write the name/);
+  assert.match(r.system, /1000/);
+});
+
+test("canzone ricca: arco e momenti firma legati alle sezioni del testo", () => {
+  assert.match(buildSongRequest(base).system, /signature moment/i);
+  assert.doesNotMatch(buildSongRequest({ ...base, format: "compact" }).system, /Signature moments:/);
+});
+
+test("varianti ricche: ogni proposta con il suo concept", () => {
+  assert.match(buildStyleRequest({ ingredients: "x" }, { variants: true }).user, /own concept/);
+});

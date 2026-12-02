@@ -11,6 +11,7 @@ import { createArchive } from "./archive.js";
 const $ = (id) => document.getElementById(id);
 const BOLD = { 1: "Raffinato", 2: "Ibrido", 3: "Sperimentale" };
 const KEY_STORE = "suno-studio-apikey";
+const FORMAT_STORE = "suno-studio-style-format";
 
 const store = {
   get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
@@ -133,6 +134,7 @@ function musicRequest() {
     genre: $("genre").value, mood: $("mood").value, vocals: $("vocals").value,
     era: $("era").value, boldness: parseInt($("boldness").value, 10),
     bpm: intOrNull($("bpm").value), seed: intOrNull($("seed").value), extra: $("extra").value,
+    format: $("style-format").value,
   };
 }
 
@@ -155,7 +157,7 @@ function styleClaudeRequest(variants) {
   const rules = currentRules();
   return buildStyleRequest({
     ingredients: rules.style, artist: val("artist"), notes: val("extra"),
-    vocals: $("vocals").selectedOptions[0].text, structure: rules.structure,
+    vocals: $("vocals").selectedOptions[0].text, structure: rules.structure, format: $("style-format").value,
   }, { variants });
 }
 
@@ -239,6 +241,8 @@ $("btn-save-key").addEventListener("click", () => {
   if (apiKey) $("settings").open = false;
 });
 $("btn-clear-key").addEventListener("click", () => { apiKey = ""; $("apikey").value = ""; store.del(KEY_STORE); refreshApiUi(); });
+if (["rich", "compact"].includes(store.get(FORMAT_STORE))) $("style-format").value = store.get(FORMAT_STORE);
+$("style-format").addEventListener("change", (e) => store.set(FORMAT_STORE, e.target.value));
 $("boldness").addEventListener("input", (e) => { $("boldness-label").textContent = BOLD[e.target.value]; });
 
 $("btn-music").addEventListener("click", () => { $("style-error").textContent = ""; generateRules(); });
@@ -270,7 +274,7 @@ $("btn-song").addEventListener("click", (e) => {
   if (!requireTheme("song-error")) return;
   const rules = currentRules();
   const f = lyricsFields();
-  const request = buildSongRequest({ ...f, ingredients: rules.style, vocals: $("vocals").selectedOptions[0].text });
+  const request = buildSongRequest({ ...f, ingredients: rules.style, vocals: $("vocals").selectedOptions[0].text, format: $("style-format").value });
   if (!apiKey) { showManual("lyrics", request); $("lyrics-manual").scrollIntoView({ behavior: "smooth" }); return; }
   runClaude({ btn: e.currentTarget, panel: "lyrics", errorId: "song-error", request,
     onResult: (r) => { renderStyle(cleanStyle(r)); renderLyrics(r); } });
