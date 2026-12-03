@@ -128,3 +128,11 @@ test("canzone ricca: arco e momenti firma legati alle sezioni del testo", () => 
 test("varianti ricche: ogni proposta con il suo concept", () => {
   assert.match(buildStyleRequest({ ingredients: "x" }, { variants: true }).user, /own concept/);
 });
+
+test("testo: privilegia il parlato e vieta le trovate artificiali", () => {
+  const { system } = buildLyricsRequest(base);
+  assert.match(system, /persona che parla/);
+  assert.match(system, /al massimo una per strofa/);
+  assert.doesNotMatch(system, /frasi ad effetto/);
+  assert.ok(REVISION_ACTIONS.includes("natural"));
+});
