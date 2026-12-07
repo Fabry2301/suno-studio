@@ -105,21 +105,49 @@
     .tweaks button { min-height: 40px; }
   }
   @media (max-width: 340px) { .row { grid-template-columns: 1fr; gap: 0; } }
+
+  /* ---------- navigazione a schede ---------- */
+  [hidden] { display: none !important; }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); font-size: 16px; }
+  header, main, details.settings { max-width: 720px; }
+  header { align-items: center; flex-wrap: nowrap; padding-top: calc(14px + env(safe-area-inset-top)); }
+  header h1 { margin: 0; }
+  main { display: block; padding: 12px 16px; }
+  section { padding: 18px 16px; }
+  input, select, textarea { font-size: 16px; padding: 11px 12px; min-height: 46px; border-radius: 10px; }
+  #theme { min-height: 120px; }
+  button { min-height: 46px; border-radius: 10px; }
+  .actions button.primary { flex: 1 1 100%; min-height: 52px; }
+  .copy { min-height: 38px; padding: 6px 14px; font-size: 13px; }
+  #l-title { font: 700 20px/1.3 system-ui, sans-serif; background: none; padding: 0; }
+  #l-text { font: 17px/1.75 Georgia, "Times New Roman", serif; padding: 16px; }
+  .tweaks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tweaks button { font-size: 14px; padding: 8px; }
+  details.more { margin: 0 0 14px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 4px 0; }
+  details.more > summary { display: list-item; min-height: 44px; padding: 11px 0; }
+  .result-actions { margin-top: 14px; }
+  .result-actions button { flex: 1; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; justify-content: center;
+             background: var(--surface); border-top: 1px solid var(--border); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  nav.tabs button { flex: 1; max-width: 180px; border: 0; background: none; color: var(--muted); font-size: 13px; padding: 6px 2px; min-height: 56px; }
+  nav.tabs button span { display: block; font-size: 20px; line-height: 1.3; }
+  nav.tabs button[aria-selected="true"] { color: var(--accent); background: var(--code); }
+  #btn-settings { min-width: 46px; font-size: 20px; padding: 0; }
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>Suno Studio</h1>
-    <p>Prompt di stile e testi per Suno v6, pensati per suonare originali.</p>
+    <span class="status" id="api-status"></span>
   </div>
   <div class="actions">
-    <span class="status" id="api-status"></span>
     <button id="btn-install">Installa app</button>
+    <button id="btn-settings" aria-label="Impostazioni Claude" aria-controls="settings">⚙</button>
   </div>
 </header>
 
-<details class="settings" id="settings">
+<details class="settings" id="settings" hidden>
   <summary>Impostazioni Claude (per scrivere qui testi e style)</summary>
   <div>
     <p class="note">Senza chiave, i pulsanti di Claude preparano un prompt da incollare nell'app di Claude.
@@ -141,7 +169,7 @@
 
 <main>
   <!-- ===================== IDEA ===================== -->
-  <section class="wide" aria-labelledby="h-idea">
+  <section id="tab-idea" role="tabpanel" aria-labelledby="h-idea">
     <h2 id="h-idea">L'idea</h2>
     <div class="field">
       <label for="theme">Di cosa parla la canzone?</label>
@@ -151,21 +179,15 @@
       <label for="artist">Artista di riferimento <span class="hint">(opzionale: ne prende il modo di scrivere e il suono, senza copiare né nominarlo)</span></label>
       <input id="artist" placeholder="es. Renato Zero" autocomplete="off">
     </div>
-    <div class="actions">
-      <button class="primary" id="btn-song">Crea canzone completa</button>
-      <span class="hint">Titolo, style e testo pensati insieme, con Claude.</span>
-    </div>
-    <p class="error" id="song-error" role="alert"></p>
-  </section>
-
-  <!-- ===================== STYLE ===================== -->
-  <section aria-labelledby="h-music">
-    <h2 id="h-music">1 · Style</h2>
     <div class="row">
-      <div class="field"><label for="genre">Genere di partenza</label><select id="genre"></select></div>
+      <div class="field">
+        <label for="language">Lingua</label>
+        <select id="language">
+          <option value="it">Italiano</option><option value="en">Inglese</option><option value="bilingue">Bilingue</option>
+        </select>
+      </div>
       <div class="field"><label for="mood">Atmosfera</label><select id="mood"></select></div>
     </div>
-    <div class="row">
       <div class="field">
         <label for="vocals">Voce</label>
         <select id="vocals">
@@ -174,11 +196,25 @@
           <option value="strumentale">Strumentale</option>
         </select>
       </div>
+    <div class="actions">
+      <button class="primary" id="btn-song">Crea canzone completa</button>
+      <span class="hint">Titolo, style e testo pensati insieme, con Claude.</span>
+    </div>
+    <p class="error" id="song-error" role="alert"></p>
+  </section>
+
+  <!-- ===================== STYLE ===================== -->
+  <section id="tab-music" role="tabpanel" aria-labelledby="h-music" hidden>
+    <h2 id="h-music">Musica</h2>
+    <div class="row">
+      <div class="field"><label for="genre">Genere di partenza</label><select id="genre"></select></div>
       <div class="field">
         <label for="era">Epoca <span class="hint">(opzionale)</span></label>
         <select id="era"><option value="">Casuale</option></select>
       </div>
     </div>
+    <details class="more">
+      <summary>Opzioni avanzate</summary>
     <div class="row">
       <div class="field">
         <label for="lead">Strumento protagonista <span class="hint">(opzionale)</span></label>
@@ -220,6 +256,7 @@
       <label for="extra">Note libere <span class="hint">(in inglese funziona meglio)</span></label>
       <input id="extra" placeholder="es. inspired by rainy Lisbon streets">
     </div>
+    </details>
     <div class="actions">
       <button class="primary" id="btn-music">Genera (offline)</button>
       <button id="btn-style-claude">Rifinisci con Claude</button>
@@ -235,6 +272,8 @@
       <pre id="m-exclude"></pre>
       <div class="out-head"><h3>Struttura suggerita</h3><button class="copy" data-copy="m-structure">Copia</button></div>
       <pre id="m-structure"></pre>
+      <div class="actions result-actions"><button data-save>Salva in archivio</button></div>
+      <p class="meta" data-save-msg aria-live="polite"></p>
     </div>
     <div class="out" id="style-manual">
       <div class="out-head"><h3>Prompt da incollare in Claude</h3><button class="copy" data-copy="style-manual-text">Copia</button></div>
@@ -249,25 +288,20 @@
   </section>
 
   <!-- ===================== TESTO ===================== -->
-  <section aria-labelledby="h-lyrics">
-    <h2 id="h-lyrics">2 · Testo</h2>
-    <div class="row">
-      <div class="field">
-        <label for="language">Lingua</label>
-        <select id="language">
-          <option value="it">Italiano</option><option value="en">Inglese</option><option value="bilingue">Bilingue</option>
-        </select>
-      </div>
-      <div class="field"><label for="pov">Voce narrante <span class="hint">(opzionale)</span></label>
+  <section id="tab-lyrics" role="tabpanel" aria-labelledby="h-lyrics" hidden>
+    <h2 id="h-lyrics">Testo</h2>
+    <details class="more">
+      <summary>Dettagli del testo (opzionali)</summary>
+    <div class="field"><label for="pov">Voce narrante <span class="hint">(opzionale)</span></label>
         <input id="pov" placeholder="es. lettera mai spedita"></div>
-    </div>
     <div class="field"><label for="images">Immagini da usare <span class="hint">(opzionale)</span></label>
       <input id="images" placeholder="es. sale sulle persiane, radio rotta, odore di fichi"></div>
     <div class="field"><label for="avoid">Da evitare <span class="hint">(opzionale)</span></label>
       <input id="avoid" placeholder="es. la parola 'cuore', il lieto fine"></div>
     <div class="field">
-      <label class="check"><input type="checkbox" id="link" checked> Usa lo style e la struttura qui accanto</label>
+      <label class="check"><input type="checkbox" id="link" checked> Usa lo style e la struttura della scheda Musica</label>
     </div>
+    </details>
     <div class="actions">
       <button class="primary" id="btn-lyrics">Scrivi il testo</button>
       <button id="btn-lyrics-variants">3 varianti</button>
@@ -279,6 +313,8 @@
       <pre id="l-title"></pre>
       <div class="out-head"><h3>Lyrics</h3><button class="copy" data-copy="l-text">Copia</button></div>
       <pre id="l-text"></pre>
+      <div class="actions result-actions"><button data-save>Salva in archivio</button></div>
+      <p class="meta" data-save-msg aria-live="polite"></p>
     </div>
     <div class="out" id="lyrics-manual">
       <div class="out-head"><h3>Prompt da incollare in Claude</h3><button class="copy" data-copy="lyrics-manual-text">Copia</button></div>
@@ -291,6 +327,7 @@
     </div>
     <div class="variants" id="lyrics-variants"></div>
 
+    <div id="tweak-box" hidden>
     <hr class="divider">
     <h3 class="hint" style="margin:0 0 8px;font-size:13px">Ritocca il testo</h3>
     <div class="tweaks" id="tweaks">
@@ -298,6 +335,8 @@
       <button data-action="natural">Più naturale</button>
       <button data-action="raw">Più crudo</button>
       <button data-action="poetic">Più poetico</button>
+      <button data-action="emotional">Più emozionante</button>
+      <button data-action="punchlines">Frasi ad effetto</button>
       <button data-action="shorter">Accorcia</button>
       <button data-action="ending">Cambia finale</button>
     </div>
@@ -306,11 +345,12 @@
       <input id="tweak-note" placeholder="es. aggiungi ironia nella seconda strofa">
     </div>
     <div class="actions"><button id="btn-tweak-custom" data-action="custom">Applica</button></div>
+    </div>
   </section>
 
   <!-- ===================== ARCHIVIO ===================== -->
-  <section class="wide" aria-labelledby="h-archive">
-    <h2 id="h-archive">3 · Archivio</h2>
+  <section id="tab-archive" role="tabpanel" aria-labelledby="h-archive" hidden>
+    <h2 id="h-archive">Archivio</h2>
     <div class="actions">
       <button class="primary" id="btn-save-song">Salva la canzone corrente</button>
       <button id="btn-export">Esporta</button>
@@ -323,6 +363,13 @@
     <p class="empty" id="archive-empty">Nessuna canzone salvata. Quando ti piace un risultato, tocca "Salva la canzone corrente".</p>
   </section>
 </main>
+
+<nav class="tabs" role="tablist" aria-label="Sezioni">
+  <button role="tab" data-tab="idea" aria-selected="true"><span aria-hidden="true">💡</span>Idea</button>
+  <button role="tab" data-tab="lyrics" aria-selected="false"><span aria-hidden="true">✍️</span>Testo</button>
+  <button role="tab" data-tab="music" aria-selected="false"><span aria-hidden="true">🎵</span>Musica</button>
+  <button role="tab" data-tab="archive" aria-selected="false"><span aria-hidden="true">📁</span>Archivio</button>
+</nav>
 
 <script type="module" src="js/app.js"></script>
 </body>

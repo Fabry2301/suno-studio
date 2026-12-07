@@ -44,9 +44,19 @@ async function busy(btn, label, fn) {
   }
 }
 
+function openTab(name) {
+  for (const b of document.querySelectorAll("nav.tabs button")) {
+    const on = b.dataset.tab === name;
+    b.setAttribute("aria-selected", String(on));
+    $(`tab-${b.dataset.tab}`).hidden = !on;
+  }
+  window.scrollTo({ top: 0 });
+}
+
 function requireTheme(errorId) {
   if (val("theme")) return true;
-  $(errorId).textContent = "Scrivi prima di cosa parla la canzone (in alto, \"L'idea\").";
+  $(errorId).textContent = "Scrivi prima di cosa parla la canzone (scheda \"Idea\").";
+  if (errorId !== "song-error") { openTab("idea"); $("song-error").textContent = $(errorId).textContent; }
   $("theme").focus();
   return false;
 }
@@ -63,7 +73,12 @@ function cleanStyle(result) {
   };
 }
 
+function clearSaveMsg() {
+  document.querySelectorAll("[data-save-msg]").forEach((p) => { p.textContent = ""; });
+}
+
 function renderStyle(s, meta) {
+  clearSaveMsg();
   state.style = s;
   $("m-style").textContent = s.style;
   $("m-exclude").textContent = s.exclude;
@@ -74,6 +89,7 @@ function renderStyle(s, meta) {
 }
 
 function renderLyrics(l) {
+  clearSaveMsg();
   state.lyrics = { title: l.title || "", lyrics: l.lyrics || "" };
   $("l-title").textContent = state.lyrics.title;
   $("l-text").textContent = state.lyrics.lyrics;
@@ -114,6 +130,7 @@ function renderVariants(panel, variants, onPick) {
 
 function refreshTweaks() {
   const has = Boolean(state.lyrics?.lyrics);
+  $("tweak-box").hidden = !has;
   document.querySelectorAll("#tweaks button, #btn-tweak-custom").forEach((b) => { if (!b.classList.contains("busy")) b.disabled = !has; });
 }
 
@@ -215,7 +232,7 @@ function openSong(item) {
   if (item.style) renderStyle({ style: item.style, exclude: item.exclude || "", structure: item.structure || [] });
   if (item.lyrics) renderLyrics({ title: item.title, lyrics: item.lyrics });
   $("archive-msg").textContent = `Aperta "${item.title || "Senza titolo"}".`;
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  openTab(item.lyrics ? "lyrics" : "music");
 }
 
 // ------------------------------------------------------------------ eventi
@@ -239,7 +256,7 @@ document.querySelectorAll("#tweaks button").forEach((b) => b.setAttribute("data-
 
 function refreshApiUi() {
   const ready = Boolean(apiKey);
-  $("api-status").textContent = ready ? "Claude collegato" : "Claude non collegato · i pulsanti di Claude preparano un prompt da copiare";
+  $("api-status").textContent = ready ? "Claude collegato" : "Modalità copia e incolla";
   $("api-status").classList.toggle("ok", ready);
 }
 $("apikey").value = apiKey;
@@ -251,7 +268,7 @@ $("btn-save-key").addEventListener("click", () => {
   apiKey = val("apikey");
   if (apiKey && $("remember").checked) store.set(KEY_STORE, apiKey); else store.del(KEY_STORE);
   refreshApiUi();
-  if (apiKey) $("settings").open = false;
+  if (apiKey) $("settings").hidden = true;
 });
 $("btn-clear-key").addEventListener("click", () => { apiKey = ""; $("apikey").value = ""; store.del(KEY_STORE); refreshApiUi(); });
 if (["rich", "compact"].includes(store.get(FORMAT_STORE))) $("style-format").value = store.get(FORMAT_STORE);
@@ -288,9 +305,10 @@ $("btn-song").addEventListener("click", (e) => {
   const rules = currentRules();
   const f = lyricsFields();
   const request = buildSongRequest({ ...f, ingredients: rules.style, vocals: $("vocals").selectedOptions[0].text, format: $("style-format").value });
-  if (!apiKey) { showManual("lyrics", request); $("lyrics-manual").scrollIntoView({ behavior: "smooth" }); return; }
+  $("song-error").textContent = "";
+  if (!apiKey) { openTab("lyrics"); showManual("lyrics", request); $("lyrics-manual").scrollIntoView({ behavior: "smooth" }); return; }
   runClaude({ btn: e.currentTarget, panel: "lyrics", errorId: "song-error", request,
-    onResult: (r) => { renderStyle(cleanStyle(r)); renderLyrics(r); } });
+    onResult: (r) => { renderStyle(cleanStyle(r)); renderLyrics(r); openTab("lyrics"); } });
 });
 
 // Senza chiave: la risposta di Claude incollata a mano diventa style e/o testo correnti.
@@ -316,18 +334,32 @@ function tweak(btn, action) {
 document.querySelectorAll("#tweaks button").forEach((b) => b.addEventListener("click", () => tweak(b, b.dataset.action)));
 $("btn-tweak-custom").addEventListener("click", (e) => tweak(e.currentTarget, "custom"));
 
-$("btn-save-song").addEventListener("click", () => {
+function saveSong() {
   $("archive-error").textContent = "";
-  if (!state.style && !state.lyrics) { $("archive-error").textContent = "Non c'è ancora niente da salvare: genera uno style o un testo."; return; }
+  if (!state.style && !state.lyrics) { $("archive-error").textContent = "Non c'è ancora niente da salvare: genera uno style o un testo."; return ""; }
   try {
     const saved = archive.save({
       title: state.lyrics?.title || "", lyrics: state.lyrics?.lyrics || "",
       style: state.style?.style || "", exclude: state.style?.exclude || "", structure: state.style?.structure || [],
       artist: val("artist"), theme: val("theme"),
     });
-    $("archive-msg").textContent = `Salvata "${saved.title || "Senza titolo"}".`;
+    const msg = `Salvata "${saved.title || "Senza titolo"}".`;
+    $("archive-msg").textContent = msg;
     renderArchive();
-  } catch (e) { $("archive-error").textContent = e.message; }
+    return msg;
+  } catch (e) { $("archive-error").textContent = e.message; return e.message; }
+}
+$("btn-save-song").addEventListener("click", saveSong);
+document.querySelectorAll("button[data-save]").forEach((b) => b.addEventListener("click", () => {
+  b.closest(".out").querySelector("[data-save-msg]").textContent = saveSong();
+}));
+
+document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
+$("btn-settings").addEventListener("click", () => {
+  const box = $("settings");
+  box.hidden = !box.hidden;
+  box.open = !box.hidden;
+  if (!box.hidden) window.scrollTo({ top: 0 });
 });
 
 $("btn-export").addEventListener("click", () => {

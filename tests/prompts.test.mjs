@@ -129,10 +129,10 @@ test("varianti ricche: ogni proposta con il suo concept", () => {
   assert.match(buildStyleRequest({ ingredients: "x" }, { variants: true }).user, /own concept/);
 });
 
-test("testo: privilegia il parlato e vieta le trovate artificiali", () => {
+test("testo: poetico e con frasi ad effetto, ma ancorato al parlato", () => {
   const { system } = buildLyricsRequest(base);
   assert.match(system, /persona che parla/);
   assert.match(system, /al massimo una per strofa/);
-  assert.doesNotMatch(system, /frasi ad effetto/);
-  assert.ok(REVISION_ACTIONS.includes("natural"));
+  assert.match(system, /frasi ad effetto/);
+  for (const a of ["natural", "poetic", "emotional", "punchlines"]) assert.ok(REVISION_ACTIONS.includes(a), a);
 });

@@ -14,7 +14,8 @@ Strumento locale per preparare canzoni su Suno v6:
   **Formato style**: *Ricco* (concept sonoro con un nome, blocchi Tempo / Tonality / Voice /
   Instrumentation / Production, momenti firma e arco emotivo) oppure *Compatto* (descrizione densa).
 - **Testo**: scrittura con Claude, **3 varianti** e **ritocchi** (ritornello, più crudo, più poetico,
-  accorcia, cambia finale, modifica libera).
+  più emozionante, frasi ad effetto, accorcia, cambia finale, modifica libera).
+- Interfaccia a schede in basso: Idea, Testo, Musica, Archivio.
 - **Archivio** sul dispositivo, con esporta/importa su file per il backup.
 - Senza chiave API, ogni pulsante di Claude prepara un prompt da incollare nell'app di Claude.
 
