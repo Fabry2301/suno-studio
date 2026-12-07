@@ -1,7 +1,7 @@
 // Service worker: rende l'app installabile e utilizzabile offline.
 // I file dell'app si aggiornano da soli (prima la rete, poi la copia salvata).
 // Cambia VERSION solo se aggiungi o rinomini file nella lista qui sotto.
-const VERSION = "suno-studio-v2";
+const VERSION = "suno-studio-v3";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -22,7 +22,7 @@ const APP_FILES = [
 const SDK_HOST = "cdn.jsdelivr.net";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(APP_FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(APP_FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -39,9 +39,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
 
   // File dell'app: prima la rete (per avere gli aggiornamenti), poi la copia salvata.
+  // "no-cache" chiede sempre al server se il file è cambiato: senza, il browser può
+  // mescolare per qualche minuto pagina nuova e script vecchio.
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-cache" })
         .then((res) => {
           const copy = res.clone();
           caches.open(VERSION).then((c) => c.put(req, copy));
