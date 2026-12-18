@@ -29,6 +29,11 @@ Cosa evitare, perché è banale o suona finto:
 - Frasi fatte ("nel profondo del mio cuore", "stelle nel cielo", "you're my everything", "dance the night away") e rime scontate (cuore/amore, fire/desire, night/light, sole/parole).
 - Inversioni e costruzioni auliche, versi che spiegano l'immagine appena fatta, aggettivi in coppia o in terna, morali finali.
 
+Contro la banalità, prima di scrivere:
+- Pensa alle prime tre idee, immagini e frasi che verrebbero a chiunque con questo tema: sono quelle da scartare. Cerca il dettaglio, il gesto, la situazione che solo questa storia ha (un oggetto preciso, una frase detta davvero, un luogo con il suo nome, un'ora del giorno).
+- Chiediti cosa di questa storia non è mai stato detto in una canzone, e costruisci il ritornello su quello.
+- Se un verso potrebbe stare in una qualsiasi canzone d'amore o di nostalgia, sostituiscilo con uno che non può stare altrove.
+
 Prima di consegnare, rileggi come se cantassi: il ritornello ha la sua frase? Ci sono versi riempitivi o già sentiti? Si capisce tutto al primo ascolto? Riscrivi quello che non passa.
 
 Formato del testo per Suno:
@@ -130,8 +135,17 @@ function soundArtistLine(artist) {
   return `Sound reference: ${artist}. Describe that sound through genre and era, vocal timbre and delivery, typical instruments, harmony, production and arrangement. Do not write the names of artists, bands, members, songs or albums in the style or in the exclude list.`;
 }
 
+const SOURCE_NOTE = `Testo di partenza dell'autore (poesia o prosa sua). È il materiale vero della canzone: la sua voce, le sue immagini, la sua storia. Come usarlo:
+- Individua le frasi e le immagini migliori e tienile, anche quasi uguali: sono quello che rende la canzone sua. Non sostituirle con versi tuoi più "da canzone".
+- Trova l'idea centrale e fanne il ritornello, scegliendo o ricavando dal testo la frase più forte.
+- Taglia, riordina e adatta alla metrica cantabile e alle sezioni; puoi aggiungere versi di raccordo, ma devono suonare come lui e restare piani.
+- Mantieni il suo registro, il suo lessico e la sua prospettiva. Se la lingua è diversa da quella richiesta, traduci le immagini migliori con naturalezza.
+- Non aggiungere immagini nuove se il materiale ne ha già abbastanza.`;
+
 function songLines(r) {
-  const lines = [`Tema della canzone: ${r.theme.trim()}`, LANG_RULES[r.language] || LANG_RULES.it];
+  const theme = (r.theme || "").trim() || "ricavalo dal testo di partenza";
+  const lines = [`Tema della canzone: ${theme}`, LANG_RULES[r.language] || LANG_RULES.it];
+  if (r.source && r.source.trim()) lines.push(`${SOURCE_NOTE}\n---\n${r.source.trim()}\n---`);
   if (r.mood) lines.push(`Atmosfera: ${r.mood}`);
   if (r.pov) lines.push(`Punto di vista / voce narrante: ${r.pov}`);
   if (r.images) lines.push(`Immagini o parole da intrecciare nel testo: ${r.images}`);

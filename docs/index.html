@@ -172,9 +172,16 @@
   <section id="tab-idea" role="tabpanel" aria-labelledby="h-idea">
     <h2 id="h-idea">L'idea</h2>
     <div class="field">
-      <label for="theme">Di cosa parla la canzone?</label>
+      <label for="theme">Di cosa parla la canzone? <span class="hint">(o parti da un tuo testo, qui sotto)</span></label>
       <textarea id="theme" placeholder="es. una casa al mare venduta dopo la morte del padre"></textarea>
     </div>
+    <details class="more" id="source-box">
+      <summary>Parti da un tuo testo (poesia o prosa)</summary>
+      <div class="field">
+        <label for="source">Il tuo testo <span class="hint">(opzionale: Claude ne tiene le frasi migliori e ne ricava la canzone; la prima casella può restare vuota)</span></label>
+        <textarea id="source" rows="8" placeholder="Incolla qui una tua poesia, un pezzo di prosa, appunti…"></textarea>
+      </div>
+    </details>
     <div class="field">
       <label for="artist">Artista di riferimento <span class="hint">(opzionale: ne prende il modo di scrivere e il suono, senza copiare né nominarlo)</span></label>
       <input id="artist" placeholder="es. Renato Zero" autocomplete="off">

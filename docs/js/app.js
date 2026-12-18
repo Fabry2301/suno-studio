@@ -54,8 +54,8 @@ function openTab(name) {
 }
 
 function requireTheme(errorId) {
-  if (val("theme")) return true;
-  $(errorId).textContent = "Scrivi prima di cosa parla la canzone (scheda \"Idea\").";
+  if (val("theme") || val("source")) return true;
+  $(errorId).textContent = "Scrivi di cosa parla la canzone o incolla un tuo testo (scheda \"Idea\").";
   if (errorId !== "song-error") { openTab("idea"); $("song-error").textContent = $(errorId).textContent; }
   $("theme").focus();
   return false;
@@ -183,7 +183,7 @@ function styleClaudeRequest(variants) {
 function lyricsFields() {
   const useStyle = $("link").checked && state.style;
   return {
-    theme: val("theme"), language: $("language").value, pov: val("pov"),
+    theme: val("theme"), source: val("source"), language: $("language").value, pov: val("pov"),
     images: val("images"), avoid: val("avoid"), artist: val("artist"),
     mood: $("mood").selectedOptions[0].text,
     structure: useStyle ? state.style.structure : [],
@@ -341,7 +341,7 @@ function saveSong() {
     const saved = archive.save({
       title: state.lyrics?.title || "", lyrics: state.lyrics?.lyrics || "",
       style: state.style?.style || "", exclude: state.style?.exclude || "", structure: state.style?.structure || [],
-      artist: val("artist"), theme: val("theme"),
+      artist: val("artist"), theme: val("theme") || val("source").slice(0, 80),
     });
     const msg = `Salvata "${saved.title || "Senza titolo"}".`;
     $("archive-msg").textContent = msg;

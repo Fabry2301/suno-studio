@@ -136,3 +136,17 @@ test("testo: poetico e con frasi ad effetto, ma ancorato al parlato", () => {
   assert.match(system, /frasi ad effetto/);
   for (const a of ["natural", "poetic", "emotional", "punchlines"]) assert.ok(REVISION_ACTIONS.includes(a), a);
 });
+
+test("testo di partenza dell'autore: incluso nella richiesta, tema facoltativo", () => {
+  const src = "Mio padre vendeva il sale\ne contava i soldi due volte.";
+  const r = buildLyricsRequest({ theme: "", source: src, language: "it" });
+  assert.ok(r.user.includes(src));
+  assert.match(r.user, /Testo di partenza dell'autore/);
+  assert.match(r.user, /ricavalo dal testo di partenza/);
+  assert.doesNotMatch(buildLyricsRequest(base).user, /Testo di partenza/);
+  assert.ok(buildSongRequest({ theme: "x", source: src }).user.includes(src));
+});
+
+test("testo: scarta le idee ovvie prima di scrivere", () => {
+  assert.match(buildLyricsRequest(base).system, /prime tre idee/);
+});
