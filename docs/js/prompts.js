@@ -64,6 +64,7 @@ const STYLE_RULES = `Rules:
 - No contradictions: tempo, groove, instruments, voice and mood must fit each other. Do not ask for "no recognizable melody" and "catchy" at the same time.
 - Be concrete and musical: name techniques, instruments, eras and production choices, not vague adjectives.
 - You receive "ingredients" from a random generator: keep what fits together, drop or adapt what clashes, and make the whole coherent and singable.
+- Make it distinct from the generic version of this genre: invent your own concept name and signature moments for this song (do not copy the ones in the ingredients, and avoid stock poetic pairs like "Salt Clock" or "Paper Harbor"), and change at least two of tempo feel, harmony, instrumentation role or production from what the genre would normally do.
 - Never write the name of any artist, band, band member, song or album: Suno rejects them. Describe the sound instead.
 - "Exclude Styles" lists the clichés and the things to avoid that would make this song generic (comma separated, short).
 - "Structure" is the sequence of Suno meta-tags for the sections, in square brackets.`;

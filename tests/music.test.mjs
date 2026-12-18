@@ -6,12 +6,12 @@ import { GENRES } from "../docs/js/catalog.js";
 
 const golden = JSON.parse(readFileSync(new URL("./golden.json", import.meta.url), "utf8"));
 
-test("stesso risultato della versione precedente a parità di seed (cantautorato)", () => {
+test("stesso risultato a parità di seed (versione 3 del catalogo) (cantautorato)", () => {
   const r = generateMusicPrompt({ genre: "cantautorato", mood: "malinconico", vocals: "maschile", boldness: 3, seed: 42 });
   assert.deepEqual(r, golden.s42);
 });
 
-test("stesso risultato della versione precedente con tutti i campi (jazz strumentale)", () => {
+test("stesso risultato a parità di seed con tutti i campi (jazz strumentale)", () => {
   const r = generateMusicPrompt({ genre: "jazz", mood: "oscuro", vocals: "strumentale", boldness: 1, seed: 7, era: "1970s", bpm: 100, extra: "night drive" });
   assert.deepEqual(r, golden.s7);
 });
@@ -100,4 +100,31 @@ test("ogni atmosfera ha concept e archi; ogni strumento ha una tecnica", async (
       const r = generateMusicPrompt({ genre, mood, vocals: "strumentale", boldness: 3, format: "rich", extra: "x".repeat(200) });
       assert.ok(r.style.length <= 1000, `${genre}/${mood}`);
     }
+});
+
+test("Sorprendimi: genere e atmosfera vuoti li sceglie il seed, e restano gli stessi con lo stesso seed", () => {
+  const req = { genre: "", mood: "", vocals: "femminile", boldness: 2, format: "rich", seed: 5 };
+  const a = generateMusicPrompt(req), b = generateMusicPrompt(req);
+  assert.deepEqual(a, b);
+  assert.ok(GENRES[a.details.genreKey]);
+  const kinds = new Set(Array.from({ length: 60 }, (_, i) => generateMusicPrompt({ ...req, seed: i + 1 }).details.genreKey));
+  assert.ok(kinds.size >= 10, `generi diversi: ${kinds.size}`);
+});
+
+test("varietà: tanti concept diversi e nessuno domina", () => {
+  const counts = {};
+  for (let i = 1; i <= 200; i++) {
+    const s = generateMusicPrompt({ genre: "", mood: "", vocals: "femminile", boldness: 2, format: "rich", seed: i }).style;
+    const name = /built around "([^"]+)"/.exec(s)?.[1];
+    counts[name] = (counts[name] || 0) + 1;
+  }
+  assert.ok(Object.keys(counts).length >= 40, `concept distinti: ${Object.keys(counts).length}`);
+  assert.ok(Math.max(...Object.values(counts)) <= 20);
+});
+
+test("strumentale: nessun momento firma che parla di voci", () => {
+  for (let i = 1; i <= 200; i++) {
+    const { style } = generateMusicPrompt({ genre: "jazz", mood: "sereno", vocals: "strumentale", boldness: 2, format: "rich", seed: i });
+    assert.doesNotMatch(style.split("Signature moments:")[1] || "", /a cappella|vocal|voices|sung/i);
+  }
 });

@@ -435,3 +435,142 @@ export const ARCS = {
   inquieto: ["nervous tick → tightening loop → frantic burst → uneasy calm",
     "shallow breath → racing pulse → overload → abrupt cut"],
 };
+
+// ---------------------------------------------------------------- varietà aggiuntiva
+// Concept validi per qualsiasi atmosfera (si sommano a quelli dell'atmosfera scelta).
+export const CONCEPTS_ANY = [
+  ["Tide Table", "the groove swells and recedes in long breaths"],
+  ["Night Bus", "a steady pulse with passing sounds panning by"],
+  ["Second Skin", "the voice doubled so closely it sounds like one person and a shadow"],
+  ["Slow Fuse", "one rhythmic cell that tightens by a tiny step each verse"],
+  ["Attic Radio", "everything sounds heard from the room below, opening up in the chorus"],
+  ["Loose Thread", "one melodic line left unresolved until the final bar"],
+  ["Cold Coffee Hours", "a sparse, patient groove with long spaces between notes"],
+  ["Mirror Room", "each phrase is answered by its own inversion"],
+  ["Borrowed Light", "major chords tinted by a single minor note"],
+  ["Highway Hymn", "a road-song pulse carrying a choir-like refrain"],
+  ["Ghost Piano", "a piano that appears only in the spaces between the vocal lines"],
+  ["Small Hours Waltz", "a three-beat sway that slips into four for the chorus"],
+  ["Wet Paint", "bright layers added one by one, each slightly out of tune with the last"],
+  ["Quiet Riot", "a restrained verse that carries all the tension of a loud chorus"],
+  ["Long Goodbye", "the final chorus keeps extending, losing an instrument each time"],
+  ["Postcard Static", "short sampled-sounding phrases looped under a live band"],
+  ["Hollow Drum", "a single low drum carries the pulse while everything else floats"],
+  ["Salt and Smoke", "a warm, dusty rhythm section against a clean, bright lead"],
+  ["Pocket Thunder", "a tight small groove that swells into a huge room sound"],
+  ["Stairwell Choir", "voices stacked in tight harmonies with a big natural echo"],
+  ["Kitchen Table", "a close, acoustic, unpolished sound, as if recorded in one take"],
+  ["Reverse Hook", "the main hook returns played backwards in the bridge"],
+  ["Lantern Walk", "a steady walking tempo with a bright motif that appears and disappears"],
+  ["Broken Metronome", "a pulse that drifts off the grid and snaps back in the chorus"],
+];
+
+export const ARCS_ANY = [
+  "solo voice → rhythm enters → everything at once → one held chord",
+  "steady groove → gradual thinning → sudden full-band return → quiet last line",
+  "false calm → slow tension → release at the bridge → warm afterglow",
+  "sparse and dry → layered and wide → stripped back → one last wide chorus",
+  "mid-tempo walk → key lift → breathless sprint → slow exhale",
+  "intimate verse → big chorus → intimate bridge → huge final chorus",
+  "pulse alone → melody arrives → harmony blooms → everything dissolves into the pulse",
+  "quiet start → two contrasting halves → reprise of the opening in a new key",
+  "restrained throughout → one unexpected swell → return to restraint",
+  "loud opening → progressively quieter verses → whispered final chorus",
+];
+
+export const SIGNATURE_MOMENTS_MORE = [
+  "the second verse repeats the first melody on a different instrument",
+  "a single handclap pattern appears only in the last two choruses",
+  "a low drone enters in the bridge and stays until the end",
+  "a bar of 5/4 breaks up the last phrase of each verse",
+  "the outro keeps looping one phrase while instruments leave one by one",
+  "a short key lift happens only on the second chorus",
+  "a brief stop-time break leaves just a click and the lead before the last chorus",
+];
+
+// Solo se c'è una voce.
+export const SIGNATURE_MOMENTS_VOCAL = [
+  "the instrumental solo plays the same notes as the vocal hook",
+  "the pre-chorus is a cappella before the beat returns",
+  "the vocal drops to a spoken whisper for the last line of the final chorus",
+  "the last time, the chorus is sung unaccompanied",
+  "background voices answer the lead only in the bridge",
+  "the last note of every verse is held until the band catches up",
+];
+
+export const VOCAL_DETAILS_MORE = [
+  "audible breath between phrases", "close harmony a third above, only in the chorus",
+  "half-sung, half-spoken verses", "one cracked high note left unpolished",
+  "whispered double under the lead in the verses", "falsetto flip on the last word of each chorus",
+  "dry, unprocessed voice with no reverb", "call-and-response backing vocals",
+  "conversational phrasing slightly behind the beat", "choir-like layered stack in the final chorus",
+];
+
+export const MELODY_MORE = [
+  "hook built on repeated notes that only changes on the last repetition",
+  "melody that climbs in small steps and falls in one big leap",
+  "chorus hook that is mostly rests, with the words landing on the off-beats",
+  "counter-melody in the low register under a high lead",
+  "hook that is first hummed, then sung with words in the second chorus",
+  "verse and chorus share one melodic cell, played at different speeds",
+  "stepwise melody with one blue note on the key word",
+  "vocal line that follows the bass instead of the chords",
+];
+
+export const HARMONY_MORE = [
+  "parallel chords moving in thirds over a static bass note",
+  "minor chorus after major verses",
+  "drone on the tonic throughout, with chords shifting over it",
+  "plagal cadence ('amen' ending) at the close of each chorus",
+  "chord changes that land half a beat early",
+  "bass walking down in half steps under held chords",
+  "open fifths and no thirds in the verses, full chords in the chorus",
+  "relative minor reached through a sudden bVI chord",
+];
+
+export const RHYTHM_MORE = [
+  "swung sixteenth-note feel with a light, floating kick",
+  "four-on-the-floor pulse that only appears in the last chorus",
+  "percussion built from found objects and hand claps",
+  "slow 12/8 sway",
+  "double-time hi-hats over a half-time snare",
+  "stop-start groove with a bar of silence every eight bars",
+  "brushed snare with a loose, walking pulse",
+  "mid-tempo shuffle that straightens out in the chorus",
+];
+
+export const PRODUCTION_MORE = [
+  "close, dry vocal with a long ambient tail on the last word",
+  "tape-delay throws on the last word of each line",
+  "parallel compression on the drums for a big, punchy room",
+  "bit-crushed texture in the verses, clean and wide in the chorus",
+  "overdriven small-amp guitars panned hard left and right",
+  "mono verses that open to stereo in the chorus",
+  "subtle tape wobble on the keys",
+  "live-in-the-room feel with audible breath and fingers on strings",
+];
+
+export const ARRANGEMENT_MORE = [
+  "verse 2 adds one new instrument and takes one away",
+  "the third chorus is half the length of the first",
+  "intro starts mid-phrase, as if the song was already playing",
+  "ends abruptly on the downbeat instead of fading",
+];
+
+export const ADJECTIVES_MORE = {
+  malinconico: ["grey-blue", "slow-fading", "quietly aching", "autumnal"],
+  euforico: ["glittering", "wide-open", "fizzing", "sky-high"],
+  oscuro: ["cavernous", "gritty", "midnight-black", "tense"],
+  intimo: ["bare", "whispered", "fireside", "handwritten"],
+  sognante: ["soft-focus", "drifting", "pastel", "gauzy"],
+  rabbioso: ["raw", "snarling", "fist-up", "abrasive"],
+  romantico: ["slow-dance", "honeyed", "longing", "moonlit"],
+  nostalgico: ["tape-worn", "golden-hour", "dusty", "old-photograph"],
+  sereno: ["breezy", "still", "calm", "open-air"],
+  epico: ["monumental", "sweeping", "stormy", "soaring"],
+  misterioso: ["veiled", "uncanny", "twilit", "strange"],
+  giocoso: ["cheeky", "skipping", "wry", "bright-eyed"],
+  sensuale: ["smoky", "warm-lit", "languid", "slinky"],
+  spirituale: ["hymn-like", "still-water", "prayerful", "glowing"],
+  inquieto: ["nervy", "twitchy", "off-balance", "tightly wound"],
+};

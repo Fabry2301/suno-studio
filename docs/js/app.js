@@ -161,7 +161,7 @@ function generateRules() {
   const d = generateMusicPrompt(req);
   state.rules = d;
   state.rulesKey = rulesKey(req);
-  renderStyle(d, `${d.style.length} caratteri · seed ${d.seed} · ${d.details.bpm} BPM · ${d.details.mode}`);
+  renderStyle(d, `${d.details.mood} · ${d.details.genre} · ${d.details.bpm} BPM · ${d.details.mode}\n${d.style.length} caratteri · seed ${d.seed}`);
   return d;
 }
 
@@ -185,7 +185,7 @@ function lyricsFields() {
   return {
     theme: val("theme"), source: val("source"), language: $("language").value, pov: val("pov"),
     images: val("images"), avoid: val("avoid"), artist: val("artist"),
-    mood: $("mood").selectedOptions[0].text,
+    mood: $("mood").value ? $("mood").selectedOptions[0].text : (state.rules?.details.mood || ""),
     structure: useStyle ? state.style.structure : [],
     musicStyle: useStyle ? state.style.style : "",
   };
@@ -236,7 +236,9 @@ function openSong(item) {
 }
 
 // ------------------------------------------------------------------ eventi
+$("genre").add(new Option("Sorprendimi", ""));
 for (const [k, g] of Object.entries(GENRES)) $("genre").add(new Option(g.label, k));
+$("mood").add(new Option("Sorprendimi", ""));
 for (const [k, m] of Object.entries(MOODS)) $("mood").add(new Option(m.label, k));
 for (const e of ERAS.filter(Boolean)) $("era").add(new Option(ERA_LABELS[e] || e, e));
 for (const [k, p] of Object.entries(PRODUCTION_STYLES)) $("production").add(new Option(p.label, k));
