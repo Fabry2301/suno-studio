@@ -21,7 +21,7 @@ export const GENRES = {
   rock: { label: "Rock", bpm: [96, 150],
     fusions: ["stoner", "post-rock", "desert rock", "garage", "progressive rock", "noise rock"],
     instruments: ["fuzz bass", "Mellotron flutes", "12-string Rickenbacker", "baritone sax", "tom-heavy drums"] },
-  hiphop: { label: "Hip-hop", bpm: [78, 98],
+  hiphop: { label: "Hip-hop / Rap", bpm: [78, 98],
     fusions: ["jazz rap", "boom bap", "cloud rap", "drumless rap", "abstract hip-hop", "trap soul"],
     instruments: ["dusty sampled strings", "SP-1200 drums", "upright bass loop", "vibraphone", "detuned choir sample"] },
   folk: { label: "Folk / Acustico", bpm: [70, 116],

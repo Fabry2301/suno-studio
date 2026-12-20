@@ -143,11 +143,38 @@ const SOURCE_NOTE = `Testo di partenza dell'autore (poesia o prosa sua). È il m
 - Mantieni il suo registro, il suo lessico e la sua prospettiva. Se la lingua è diversa da quella richiesta, traduci le immagini migliori con naturalezza.
 - Non aggiungere immagini nuove se il materiale ne ha già abbastanza.`;
 
+// Come cambia la scrittura da genere a genere. Valgono anche in deroga alle regole generali (rime, lunghezza dei versi).
+export const GENRE_LYRIC_NOTES = {
+  hiphop: `RAP. Scrivi le strofe come rap vero: barre in sequenza (12-16 per strofa), flow parlato-cantato con accenti marcati, rime fitte, rime interne e multisillabiche, giochi di parole e una punchline a fine barra. Qui le rime serrate sono volute (in deroga alla regola sulle rime): resta naturale, con rime piene che nascono dal senso, mai storpiare una parola per farla rimare. Versi più lunghi e densi di sillabe vanno bene. Dettagli specifici (nomi, luoghi, numeri, marche) invece di slogan. Il ritornello (hook) è corto, cantato e facile da ripetere. Segna le strofe [Rap Verse]. Evita i cliché del genere (soldi, catene, "strada") se non servono a questa storia.`,
+  cantautorato: "CANTAUTORATO. Racconto in prima persona, immagini di tutti i giorni, parole semplici. Le strofe raccontano, il ritornello dice la cosa essenziale. Metrica libera ma cantabile.",
+  rock: "ROCK. Versi diretti, frasi brevi, energia nelle parole; ritornello da cantare in coro; immagini concrete e un po' ruvide.",
+  metal: "METAL. Tono intenso e drammatico, immagini forti ma specifiche (non solo buio e fuoco), ritornello potente da gridare.",
+  folk: "FOLK. Una storia con personaggi e luoghi, linguaggio semplice e popolare, ritornello facile da ripetere insieme.",
+  country: "COUNTRY. Storia con dettagli concreti (strade, auto, case, cucine), tono sincero, ritornello che ripete il titolo.",
+  blues: "BLUES. Forma a tre versi (AAB): un verso, ripetuto con una variazione, poi la risposta. Linguaggio asciutto, dolore detto con ironia.",
+  reggae: "REGGAE. Frasi larghe e ritmate, immagini di terra, luce e strada, ritornello quasi un mantra da ripetere.",
+  latin: "LATIN. Ritmo danzante, versi musicali e sensuali, ritornello da ballare con frasi brevi e ripetute.",
+  rnb: "R&B. Intimo e sensuale, confessione diretta, frasi morbide che scivolano sul ritmo, ritornello caldo e ripetibile.",
+  jazz: "JAZZ. Eleganza, immagini notturne e urbane, frasi sinuose e ironia sottile; il ritornello può essere sobrio e meno ripetuto.",
+  funk: "FUNK. Frasi ritmiche e percussive, slogan e call-and-response, parole scelte per come suonano.",
+  pop: "POP. Ritornello con una frase chiave che torna, versi essenziali, immagini chiare.",
+  indie: "INDIE. Dettagli piccoli e strani, tono sommesso e ironico, niente enfasi.",
+  elettronica: "ELETTRONICA. Versi brevi e ripetitivi, immagini notturne e urbane, ritornello ipnotico.",
+  synthwave: "SYNTHWAVE. Versi brevi, immagini di notte, strade e neon (solo se servono), nostalgia fredda.",
+  cinematic: "CINEMATOGRAFICO. Immagini ampie e narrative, crescendo emotivo fino al ritornello finale.",
+  world: "WORLD. Parole semplici e ripetute, immagini della tradizione che il suono richiama (senza folklore di maniera), ritornello da cantare insieme.",
+  ambient: "AMBIENT. Pochissime parole, frasi brevi e spaziate, immagini appena suggerite.",
+};
+
 function songLines(r) {
   const theme = (r.theme || "").trim() || "ricavalo dal testo di partenza";
   const lines = [`Tema della canzone: ${theme}`, LANG_RULES[r.language] || LANG_RULES.it];
   if (r.source && r.source.trim()) lines.push(`${SOURCE_NOTE}\n---\n${r.source.trim()}\n---`);
   if (r.mood) lines.push(`Atmosfera: ${r.mood}`);
+  if (r.genre || r.genreLabel) {
+    lines.push(`Genere / stile del brano: ${r.genreLabel || r.genre}`);
+    lines.push(GENRE_LYRIC_NOTES[r.genre] || "Scrivi parole, metrica e rime adatte a questo genere.");
+  }
   if (r.pov) lines.push(`Punto di vista / voce narrante: ${r.pov}`);
   if (r.images) lines.push(`Immagini o parole da intrecciare nel testo: ${r.images}`);
   if (r.avoid) lines.push(`Da evitare: ${r.avoid}`);

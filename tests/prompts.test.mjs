@@ -150,3 +150,22 @@ test("testo di partenza dell'autore: incluso nella richiesta, tema facoltativo",
 test("testo: scarta le idee ovvie prima di scrivere", () => {
   assert.match(buildLyricsRequest(base).system, /prime tre idee/);
 });
+
+test("genere nel testo: il rap chiede barre, rime fitte e hook; senza genere niente indicazioni", () => {
+  const rap = buildLyricsRequest({ ...base, genre: "hiphop", genreLabel: "Hip-hop / Rap" }).user;
+  assert.match(rap, /Genere \/ stile del brano: Hip-hop \/ Rap/);
+  assert.match(rap, /barre/);
+  assert.match(rap, /punchline/);
+  assert.match(rap, /hook/);
+  assert.doesNotMatch(buildLyricsRequest(base).user, /Genere \/ stile del brano/);
+  const mix = buildLyricsRequest({ ...base, genre: "", genreLabel: "neo-classical meets bossa nova" }).user;
+  assert.match(mix, /neo-classical meets bossa nova/);
+  assert.match(mix, /adatte a questo genere/);
+});
+
+test("genere nel testo: ogni genere del catalogo ha indicazioni di scrittura", async () => {
+  const { GENRES } = await import("../docs/js/catalog.js");
+  const { GENRE_LYRIC_NOTES } = await import("../docs/js/prompts.js");
+  const senza = Object.keys(GENRES).filter((k) => !GENRE_LYRIC_NOTES[k]);
+  assert.deepEqual(senza, []);
+});

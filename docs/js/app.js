@@ -186,6 +186,8 @@ function lyricsFields() {
     theme: val("theme"), source: val("source"), language: $("language").value, pov: val("pov"),
     images: val("images"), avoid: val("avoid"), artist: val("artist"),
     mood: $("mood").value ? $("mood").selectedOptions[0].text : (state.rules?.details.mood || ""),
+    genre: $("genre").value || state.rules?.details.genreKey || "",
+    genreLabel: $("genre").value ? $("genre").selectedOptions[0].text : (state.rules?.details.genre || ""),
     structure: useStyle ? state.style.structure : [],
     musicStyle: useStyle ? state.style.style : "",
   };
